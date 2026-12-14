@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Line</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d1330;--panel:#161e48;--line:#26316a;--ink:#eef1ff;--dim:#a9b3e0;--laser:#ff3b6b;--gem:#39e6d0;--gold:#ffd23f;--ok:#7dffa8}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;background:radial-gradient(1200px 600px at 70% -10%,#1d2a6b 0,transparent 60%),var(--bg);min-height:100vh}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;padding:18px max(4vw,16px) 6px;max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "Chakra Petch",Verdana,sans-serif;margin:0;color:var(--ink)}
+h1 span{color:var(--laser)}
+header p{margin:0;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;padding:10px max(4vw,16px) 24px;max-width:1240px;margin:0 auto;align-items:start}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.board{background:#0a0f28;border:1px solid var(--line);border-radius:18px;padding:8px;box-shadow:0 30px 60px -30px #000,inset 0 1px 0 #2c3a80}
+svg{display:block;width:100%;height:auto}
+.panel{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mission h2{font:700 22px/1.15 "Chakra Petch",Verdana,sans-serif;margin:0 0 6px}
+.mission p{margin:0;color:var(--dim)}
+.mission .goal{color:var(--ink);font-size:18px;margin-top:6px}
+.dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dial{display:grid;gap:6px;text-align:center}
+.dial label{font-weight:700;font-size:15px}
+.dial small{color:var(--dim);font-size:13px;display:block;margin-top:-4px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:4px}
+button{font:inherit;color:inherit;cursor:pointer;border-radius:12px;border:1px solid var(--line);background:#20295e;min-height:44px}
+button:hover{background:#2a3577}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=number]{width:100%;font:700 22px "Atkinson Hyperlegible",Verdana,sans-serif;text-align:center;background:#0d1330;color:var(--ink);border:1px solid var(--line);border-radius:10px;height:44px;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+[hidden]{display:none!important}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pair label,.full{display:grid;gap:6px;font-weight:700;font-size:15px}
+.tx{width:100%;font:700 22px "Atkinson Hyperlegible",Verdana,sans-serif;background:#0d1330;color:var(--ink);border:1px solid var(--line);border-radius:10px;height:52px;padding:0 12px}
+.tx::placeholder{color:#6f7ab0;font-weight:400;font-size:17px}
+.badge{font-size:14px;color:var(--dim)}
+.eq{font:700 24px/1.2 "Atkinson Hyperlegible",Verdana,sans-serif;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 0 0}
+.eq .lab{font:400 15px "Atkinson Hyperlegible",Verdana,sans-serif;color:var(--dim)}
+.fr{display:inline-grid;text-align:center;font-size:18px;line-height:1.1;vertical-align:middle}
+.fr i{font-style:normal;padding:0 3px}.fr i:first-child{border-bottom:2px solid currentColor}
+.acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+#fire{background:var(--laser);border-color:var(--laser);color:#fff;font:700 20px "Chakra Petch",Verdana,sans-serif}
+#fire:hover{background:#ff5a83}
+.tog{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--dim)}
+.tog input{width:22px;height:22px;accent-color:var(--gold)}
+#msg{min-height:3.2em;margin:0;font-size:17px}
+#msg.hit{color:var(--ok)}#msg.miss{color:#ffb3c4}
+#next{display:none;width:100%;background:var(--gold);border-color:var(--gold);color:#1b1500;font:700 18px "Chakra Petch",Verdana,sans-serif;margin-top:10px}
+.levels{display:flex;flex-wrap:wrap;gap:8px}
+.levels button{width:52px;min-height:52px;display:grid;place-items:center;line-height:1.1;font-weight:700;padding:2px}
+.levels button.on{background:var(--laser);border-color:var(--laser);color:#fff}
+.levels b{font-size:12px;color:var(--gold);letter-spacing:1px;font-weight:400}
+.levels button.on b{color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.row h3{margin:0;font:700 18px "Chakra Petch",Verdana,sans-serif}
+.score{color:var(--gold);font-weight:700}
+details{max-width:1240px;margin:0 auto 32px;padding:0 max(4vw,16px)}
+details>div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px}
+summary{cursor:pointer;color:var(--dim);min-height:44px;display:flex;align-items:center}
+details ul{margin:6px 0;padding-left:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.scroll{overflow-x:auto}
+.beam{transition:stroke-dashoffset .55s ease-out}
+.gem{transition:transform .4s ease,opacity .4s ease;transform-box:fill-box;transform-origin:center}
+.gem.pop{transform:scale(1.6);opacity:0}
+@media(prefers-reduced-motion:reduce){.beam,.gem{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Laser <span>Line</span></h1>
+  <p>Set the start and the slope. Fire. Hit every crystal.</p>
+</header>
+
+<main>
+  <div class="board"><svg id="g" viewBox="0 0 600 600" role="img" aria-label="Coordinate grid with laser and crystals"></svg></div>
+
+  <div class="panel">
+    <section class="card mission" aria-live="polite">
+      <h2 id="mt">Level 1</h2>
+      <p id="mg" class="goal"></p>
+      <p id="mn"></p>
+    </section>
+
+    <section class="card">
+      <div class="row"><h3 id="modeT">Dials</h3><span class="badge" id="modeS"></span></div>
+      <div class="dials" id="dm">
+        <div class="dial"><label for="b">Start <span style="color:var(--gold)">b</span></label><small>on the y-axis</small>
+          <div class="step"><button data-k="b" data-d="-1" aria-label="Lower start">−</button><input id="b" type="number" min="-8" max="8" value="0"><button data-k="b" data-d="1" aria-label="Raise start">+</button></div></div>
+        <div class="dial"><label for="r">Rise</label><small>up +, down −</small>
+          <div class="step"><button data-k="r" data-d="-1" aria-label="Less rise">−</button><input id="r" type="number" min="-8" max="8" value="1"><button data-k="r" data-d="1" aria-label="More rise">+</button></div></div>
+        <div class="dial"><label for="n">Run</label><small>always right</small>
+          <div class="step"><button data-k="n" data-d="-1" aria-label="Less run">−</button><input id="n" type="number" min="1" max="8" value="1"><button data-k="n" data-d="1" aria-label="More run">+</button></div></div>
+      </div>
+      <div class="pair" id="tm" hidden>
+        <label for="tmM">Slope m<input class="tx" id="tmM" type="text" autocomplete="off" spellcheck="false" placeholder="like 2 or -3/4"></label>
+        <label for="tmB">Intercept b<input class="tx" id="tmB" type="text" autocomplete="off" spellcheck="false" placeholder="like 5 or -2"></label>
+      </div>
+      <div id="eqm" hidden>
+        <label class="full" for="eqIn">Your equation<input class="tx" id="eqIn" type="text" autocomplete="off" spellcheck="false" placeholder="y = mx + b"></label>
+      </div>
+      <div class="eq" id="eqRow"><span class="lab">Your laser:</span><span id="eq"></span></div>
+    </section>
+
+    <section class="card">
+      <div class="acts">
+        <button id="fire">Fire</button>
+        <button id="hint">Hint</button>
+        <button id="reset">Reset</button>
+      </div>
+      <p style="margin:12px 0 0"><label class="tog"><input id="st" type="checkbox"> Show staircase (rise, then run) from the start</label></p>
+    </section>
+
+    <section class="card">
+      <p id="msg" aria-live="polite">Set your dials, then press Fire.</p>
+      <button id="next">Next level →</button>
+    </section>
+
+    <section class="card">
+      <div class="row"><h3>Levels</h3><span class="score" id="sc"></span></div>
+      <div class="levels" id="lv"></div>
+    </section>
+  </div>
+</main>
+
+<details>
+  <summary>For teachers: level plan and answer key</summary>
+  <div>
+    <ul>
+      <li>Levels 1–6, dials: read y = mx + b and set it (1–2), then a lit start pad gives b and students find the slope with the + and − buttons. Level 6 is a flat line (slope 0).</li>
+      <li>Levels 7–12, type m and b: no buttons. Students type the slope (2, -3/4, 0.5 all work) and the intercept. Fraction slopes, then no start pad. Level 12 is a flat line.</li>
+      <li>Levels 13–18, write the equation: students type the whole thing, like y = 2x + 8. Level 15 is horizontal (y = −4), level 16 is vertical (x = 3), and level 18 is a three-crystal boss level.</li>
+    </ul>
+    <p style="margin:6px 0">Stars: 3 for a first-shot hit with no hints, 2 for a hit within two shots or one hint, 1 otherwise. Feedback names common errors: flipped sign, rise and run swapped, wrong start, and using y = mx + b for a vertical line. Typos and missing "y =" get a friendly message and don't count as a shot. Progress saves in each student's own browser.</p>
+    <div class="scroll"><table id="key"><thead><tr><th>Level</th><th>Stage</th><th>Answer</th><th>Crystals</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</details>
+
+<script>
+{
+const L=[
+ {k:'read',a:[2,1,1],t:[[1,3],[2,5]]},
+ {k:'read',a:[-1,1,3],t:[[2,1],[4,-1]]},
+ {k:'pad',a:[3,1,-2],t:[[2,4]]},
+ {k:'pad',a:[1,1,1],t:[[3,4],[-3,-2]]},
+ {k:'pad',a:[-2,1,4],t:[[2,0],[4,-4]]},
+ {k:'pad',a:[0,1,3],t:[[-4,3],[5,3]],note:'Flat line! How much does it rise?'},
+ {k:'pad',a:[1,2,2],t:[[2,3],[6,5]]},
+ {k:'pad',a:[2,3,-3],t:[[3,-1],[6,1]]},
+ {k:'pad',a:[-3,4,5],t:[[4,2],[8,-1]]},
+ {k:'free',a:[2,1,2],t:[[1,4],[2,6]]},
+ {k:'free',a:[-3,2,4],t:[[2,1],[4,-2]]},
+ {k:'free',a:[0,1,-2],t:[[-5,-2],[3,-2]],note:'A flat line has slope 0.'},
+ {k:'free',a:[2,1,8],t:[[-4,0],[-2,4]]},
+ {k:'free',a:[-1,1,-2],t:[[-3,1],[2,-4]]},
+ {k:'free',a:[0,1,-4],t:[[-6,-4],[2,-4]]},
+ {k:'free',v:3,t:[[3,5],[3,-2]],note:'These crystals stack straight up and down, so this line never crosses the y-axis.'},
+ {k:'free',a:[2,3,-1],t:[[3,1],[6,3]]},
+ {k:'free',a:[1,2,1],t:[[-4,-1],[2,2],[6,4]],boss:1}
+];
+const MODES=[['Dials','Levels 1–6'],['Type m and b','Levels 7–12'],['Write the equation','Levels 13–18']];
+const modeOf=i=>i<6?0:i<12?1:2;
+const S=600,P=20,U=(S-2*P)/16,X=x=>P+(x+8)*U,Y=y=>P+(8-y)*U;
+const $=id=>document.getElementById(id),g=$('g');
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1};
+const red=(r,n)=>{const d=gcd(r,n);return[r/d,n/d]};
+const neg=v=>v<0?'−'+Math.abs(v):String(v);
+let st={lv:0,stars:Array(L.length).fill(0)};
+let cur={shots:0,hints:0};
+try{const s=JSON.parse(localStorage.getItem('laserline2')||'null');if(s&&Array.isArray(s.stars))st={lv:s.lv|0,stars:L.map((_,i)=>s.stars[i]|0)}}catch(e){}
+const save=()=>{try{localStorage.setItem('laserline2',JSON.stringify(st))}catch(e){}};
+
+const val=k=>{const e=$(k),lo=+e.min,hi=+e.max;let v=Math.round(+e.value);if(!isFinite(v))v=k=='n'?1:0;v=Math.max(lo,Math.min(hi,v));e.value=v;return v};
+const norm=s=>s.toLowerCase().replace(/[−–—]/g,'-').replace(/\s+/g,'').replace(/\*/g,'');
+function parseNum(s){
+ s=norm(s).replace(/^\+/,'');
+ if(/^-?\d+$/.test(s))return[+s,1];
+ const m=s.match(/^(-?)\(?(\d+)\/(\d+)\)?$/);
+ if(m&&+m[3]>0)return red((m[1]?-1:1)*+m[2],+m[3]);
+ if(/^-?\d*\.\d+$/.test(s)){const v=+s;for(let n=1;n<=12;n++){const r=v*n;if(Math.abs(r-Math.round(r))<1e-9)return red(Math.round(r),n)}}
+ return null;
+}
+function parseEq(raw){
+ let t=norm(raw);
+ if(!t)return{err:'Type your equation, like y = 2x + 8.'};
+ t=t.replace(/\+-|-\+/g,'-').replace(/--/g,'+');
+ if(t.startsWith('x=')){const v=parseNum(t.slice(2));if(!v||v[1]!=1)return{err:'For a vertical line, write x = a whole number, like x = 4.'};return{vx:v[0]}}
+ if(!t.startsWith('y='))return{err:'Start your equation with "y =".'};
+ let s=t.slice(2);
+ if(!s)return{err:'Finish the equation after "y =".'};
+ if(/[a-wyz]/.test(s))return{err:'Use x as the only letter after "y =".'};
+ s=s.replace(/\(([^()]*)\)x/g,'$1x').replace(/\+-|-\+/g,'-').replace(/--/g,'+');
+ const terms=s.match(/[+-]?[^+-]+/g)||[];
+ if(!terms.length)return{err:'Finish the equation after "y =".'};
+ let r=0,n=1,b=0,nx=0,nc=0;
+ for(const tm of terms){
+  if(tm.includes('x')){
+   nx++;let f;const m=tm.match(/^([+-]?)(\d*)x\/(\d+)$/);
+   if(m)f=red((m[1]=='-'?-1:1)*(m[2]?+m[2]:1),+m[3]);
+   else{const c=tm.replace('x','');f=c.includes('x')?null:(c==''||c=='+')?[1,1]:c=='-'?[-1,1]:parseNum(c)}
+   if(!f||f[1]<=0)return{err:`I couldn't read "${tm}". Write the slope part like 2x, -x or 3/4x.`};
+   [r,n]=f;
+  }else{
+   nc++;const v=parseNum(tm);
+   if(!v)return{err:`I couldn't read "${tm}".`};
+   if(v[1]!=1)return{err:'Keep b a whole number in this game.'};
+   b=v[0];
+  }
+ }
+ if(nx>1||nc>1)return{err:'Use one x term and one number, like y = 2x + 8.'};
+ return{r,n,b};
+}
+function read(){
+ const md=modeOf(st.lv);
+ if(md==0)return{r:val('r'),n:val('n'),b:val('b')};
+ if(md==1){
+  const m=parseNum($('tmM').value),b=parseNum($('tmB').value);
+  if(!m)return{err:'Type the slope m, like 2 or -3/4.'};
+  if(!b||b[1]!=1)return{err:'Type b as a whole number, like 5 or -2.'};
+  return{r:m[0],n:m[1],b:b[0]};
+ }
+ return parseEq($('eqIn').value);
+}
+const hits=(v,[x,y])=>v.vx!=null?x==v.vx:v.r*x+v.b*v.n==y*v.n;
+
+const fracHTML=(r,n)=>{const[a,b]=red(r,n),s=a<0?'−':'';if(b==1)return s+(Math.abs(a)==1?'':Math.abs(a))+'x';return `${s}<span class="fr"><i>${Math.abs(a)}</i><i>${b}</i></span>x`};
+const eqHTML=(r,n,b)=>{let m=r==0?'':fracHTML(r,n),c='';if(b)c=(m?(b<0?' − ':' + '):(b<0?'−':''))+Math.abs(b);if(!m&&!b)c='0';return 'y = '+m+c};
+const ansHTML=l=>l.v!=null?'x = '+neg(l.v):eqHTML(...l.a);
+const fracTxt=(r,n)=>{const[a,b]=red(r,n);return b==1?String(a):`${a}/${b}`};
+
+const grid=()=>{let s=`<defs>
+<clipPath id="cp"><rect x="${P}" y="${P}" width="${S-2*P}" height="${S-2*P}"/></clipPath>
+<radialGradient id="em" cx=".35" cy=".3"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#ff9db5"/><stop offset="1" stop-color="#b3123d"/></radialGradient>
+<linearGradient id="hull" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd6f5"/><stop offset="1" stop-color="#5b6699"/></linearGradient>
+</defs><rect x="${P}" y="${P}" width="${S-2*P}" height="${S-2*P}" fill="#0b1130"/>`;
+ for(let i=-8;i<=8;i++){const c=i==0?'#7180c4':'#1d275c',w=i==0?2:1;s+=`<line x1="${X(i)}" y1="${P}" x2="${X(i)}" y2="${S-P}" stroke="${c}" stroke-width="${w}"/><line x1="${P}" y1="${Y(i)}" x2="${S-P}" y2="${Y(i)}" stroke="${c}" stroke-width="${w}"/>`}
+ for(let i=-8;i<=8;i+=2){if(!i)continue;s+=`<text x="${X(i)}" y="${Y(0)+17}" fill="#8d98cf" font-size="13" text-anchor="middle">${i}</text><text x="${X(0)-8}" y="${Y(i)+4}" fill="#8d98cf" font-size="13" text-anchor="end">${i}</text>`}
+ s+=`<text x="${S-P-4}" y="${Y(0)-8}" fill="#b9c2f0" font-size="15" text-anchor="end" font-style="italic">x</text><text x="${X(0)+8}" y="${P+14}" fill="#b9c2f0" font-size="15" font-style="italic">y</text>`;
+ return s};
+
+const gem=(x,y,i)=>{const cx=X(x),cy=Y(y);return `<g class="gem" id="gem${i}"><ellipse cx="${cx+3}" cy="${cy+15}" rx="9" ry="3" fill="#000" opacity=".45"/><circle cx="${cx}" cy="${cy}" r="17" fill="#39e6d0" opacity=".14"/>
+<polygon points="${cx},${cy-14} ${cx+10},${cy-3} ${cx},${cy+12} ${cx-10},${cy-3}" fill="#1aa894"/>
+<polygon points="${cx},${cy-14} ${cx-10},${cy-3} ${cx},${cy+12}" fill="#5cf5df"/>
+<polygon points="${cx-10},${cy-3} ${cx+10},${cy-3} ${cx},${cy-14}" fill="#c8fff6" opacity=".9"/>
+<text x="${x>4?cx-13:cx+13}" y="${cy-12}" fill="#bdfcf2" font-size="13" text-anchor="${x>4?'end':'start'}">(${x}, ${y})</text></g>`};
+
+const beam=(x1,y1,x2,y2)=>{const len=Math.hypot(x2-x1,y2-y1)+2;return `<g clip-path="url(#cp)"><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ff3b6b" stroke-opacity=".3" stroke-width="12" stroke-linecap="round" class="beam" stroke-dasharray="${len}" stroke-dashoffset="${len}"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd0dc" stroke-width="3" stroke-linecap="round" class="beam" stroke-dasharray="${len}" stroke-dashoffset="${len}"/></g>`};
+
+function draw(fired){
+ const l=L[st.lv],md=modeOf(st.lv),v=read(),ok=!v.err,stairs=$('st').checked;
+ let s=grid();
+ if(l.k!='free'){const py=Y(l.a[2]);s+=`<ellipse cx="${X(0)}" cy="${py}" rx="20" ry="20" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="5 4"/><text x="${X(0)-24}" y="${py-14}" fill="#ffd23f" font-size="13" text-anchor="end">start pad</text>`}
+ if(stairs&&ok&&v.vx==null){const{r,n,b}=v;let x=0,y=b,p=`M${X(x)} ${Y(y)}`,lab='';for(let k=0;k<12;k++){const ny=y+r,nx=x+n;if(nx>8||ny>9||ny<-9)break;p+=` L${X(x)} ${Y(ny)} L${X(nx)} ${Y(ny)}`;if(!k)lab=`<text x="${X(x)-6}" y="${(Y(y)+Y(ny))/2+4}" fill="#ffd23f" font-size="13" text-anchor="end">${r>=0?'up':'down'} ${Math.abs(r)}</text><text x="${(X(x)+X(nx))/2}" y="${Y(ny)+(r>=0?-7:16)}" fill="#ffd23f" font-size="13" text-anchor="middle">right ${n}</text>`;x=nx;y=ny;s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="4" fill="#ffd23f"/>`}s+=`<path d="${p}" fill="none" stroke="#ffd23f" stroke-width="2.5" stroke-dasharray="7 5" clip-path="url(#cp)"/>`+lab}
+ l.t.forEach((t,i)=>s+=gem(t[0],t[1],i));
+ if(fired&&ok){
+  if(v.vx!=null)s+=beam(X(v.vx),Y(0),X(v.vx),Y(9))+beam(X(v.vx),Y(0),X(v.vx),Y(-9));
+  else{const m=v.r/v.n;for(const d of[-1,1])s+=beam(X(0),Y(v.b),X(9*d),Y(v.b+9*d*m))}
+ }
+ if(ok&&(md==0||fired||stairs)){
+  const vert=v.vx!=null,cx=vert?X(v.vx):X(0),cy=vert?Y(0):Y(v.b);
+  s+=`<g ${vert?`transform="rotate(90 ${cx} ${cy})"`:''}><ellipse cx="${cx+4}" cy="${cy+20}" rx="18" ry="4" fill="#000" opacity=".5"/><rect x="${cx-26}" y="${cy-7}" width="52" height="14" rx="7" fill="url(#hull)"/><rect x="${cx-26}" y="${cy+2}" width="52" height="5" rx="2.5" fill="#3d4677"/><circle cx="${cx}" cy="${cy}" r="13" fill="url(#em)" stroke="#ffe3ea" stroke-width="1.5"/><circle cx="${cx-4}" cy="${cy-4}" r="3.5" fill="#fff" opacity=".85"/></g>`;
+ }
+ g.innerHTML=s;
+ $('eqRow').hidden=md==2;
+ $('eq').innerHTML=ok&&v.vx==null?eqHTML(v.r,v.n,v.b):'—';
+ if(fired)requestAnimationFrame(()=>requestAnimationFrame(()=>g.querySelectorAll('.beam').forEach(e=>e.style.strokeDashoffset=0)));
+}
+
+function load(i){
+ st.lv=i;cur={shots:0,hints:0};save();
+ const l=L[i],md=modeOf(i);
+ $('dm').hidden=md!=0;$('tm').hidden=md!=1;$("eqm").hidden=md!=2;
+ $('modeT').textContent=MODES[md][0];$('modeS').textContent=MODES[md][1];
+ $('mt').textContent=`Level ${i+1} of ${L.length}`;
+ const fresh=i==6?'New: no more buttons. Type the slope and the intercept. ':i==12?'New: write the whole equation yourself. ':'';
+ if(l.k=='read'){$('mg').innerHTML='Set your laser to '+ansHTML(l);$('mn').textContent='b is where the laser starts on the y-axis. The slope m is rise over run.'}
+ else{
+  $('mg').textContent=l.boss?'Boss level: one beam, three crystals. No start pad.':l.k=='pad'?'Hit every crystal. The lit start pad shows where your laser sits.':l.t.length>1?'Hit both crystals. No start pad.':'Hit the crystal.';
+  const base=l.v!=null?'':l.k=='pad'?(md==0?'Count from the pad to a crystal: up or down is rise, right is run.':'Count from the pad to a crystal, then type m as rise/run.'):'Find the slope between two crystals, then step to the y-axis to find b.';
+  $('mn').textContent=fresh+(l.note?l.note+' ':'')+base;
+ }
+ $('b').value=0;$('r').value=1;$('n').value=1;$('tmM').value='';$('tmB').value='';$('eqIn').value='';$('st').checked=false;
+ $('msg').textContent=md==2?'Type your equation, then press Fire.':md==1?'Type m and b, then press Fire.':'Set your dials, then press Fire.';$('msg').className='';$('next').style.display='none';
+ levels();draw(false);
+}
+
+function levels(){
+ $('lv').innerHTML=L.map((_,i)=>`<button class="${i==st.lv?'on':''}" data-i="${i}" aria-label="Level ${i+1}, ${st.stars[i]} stars">${i+1}<b>${'★'.repeat(st.stars[i])||'·'}</b></button>`).join('');
+ $('sc').textContent=`★ ${st.stars.reduce((a,c)=>a+c,0)} / ${L.length*3}`;
+}
+
+function fire(){
+ const l=L[st.lv],md=modeOf(st.lv),v=read(),msg=$('msg');
+ if(v.err){msg.className='miss';msg.textContent=v.err;return}
+ cur.shots++;draw(true);
+ const miss=l.t.filter(t=>!hits(v,t));
+ if(!miss.length){
+  const stars=cur.shots==1&&!cur.hints?3:(cur.shots<=2&&cur.hints<=1?2:1);
+  st.stars[st.lv]=Math.max(st.stars[st.lv],stars);save();levels();
+  setTimeout(()=>l.t.forEach((_,i)=>$('gem'+i)?.classList.add('pop')),420);
+  const what=v.vx!=null?`x = ${v.vx}. A vertical line has an undefined slope.`:md==2?'Your equation works.':`Slope ${fracTxt(v.r,v.n)}, start ${v.b}.`+(v.r==0?' Slope 0 is a flat line.':'');
+  msg.className='hit';msg.textContent=`Direct hit! ${'★'.repeat(stars)}  ${what}`+(st.lv<L.length-1?'':(st.stars.every(s=>s)?' Every level cleared!':' That was the last level.'));
+  $('next').style.display=st.lv<L.length-1?'block':'none';
+  return;
+ }
+ const [x,y]=miss[0];msg.className='miss';
+ if(l.v!=null&&v.vx==null){msg.textContent='Miss. Look at the crystals: they are stacked straight up and down, and no y = mx + b line can do that. What do their coordinates have in common?';return}
+ if(v.vx!=null){const dx=x-v.vx;msg.textContent=`Miss. Your vertical beam is at x = ${v.vx}. The crystal at (${x}, ${y}) is ${Math.abs(dx)} to the ${dx>0?'right':'left'}.`+(l.v==null?' These crystals are not stacked straight up and down, so this line needs y = mx + b.':'');return}
+ const [R,N,B]=l.a,by=v.b+v.r*x/v.n,d=y-by,[da,db]=red(Math.round(d*v.n),v.n),dt=db==1?Math.abs(da):`${Math.abs(da)}/${db}`;
+ const same=(a,c,e,f)=>a*f==c*e,{r,n,b}=v;
+ let tip='';
+ if(b==B&&same(r,n,-R,N)&&R!=0)tip='Your slope has the wrong sign. Does the line go uphill or downhill from left to right?';
+ else if(b==B&&same(r,n,N,R)&&R!=0)tip='Rise and run look swapped. Rise is up or down; run is across.';
+ else if(same(r,n,R,N))tip='Your slope is right. Check where the laser starts on the y-axis.';
+ else if(b==B)tip=R==0?'Your start is right. These crystals are level, so how much does the line rise?':'Your start is right. Now check the rise and the run.';
+ msg.textContent=`Miss. At x = ${x} your beam is ${dt} ${d>0?'below':'above'} the crystal at (${x}, ${y}). `+tip;
+}
+
+function hint(){
+ const l=L[st.lv],md=modeOf(st.lv),msg=$('msg');cur.hints++;msg.className='';
+ if(l.v!=null){msg.textContent=cur.hints==1?'Look at the x-coordinates of both crystals. What do they have in common?':`Both crystals have x = ${l.v}. A vertical line is written x = ${l.v}. Its slope is undefined.`;return}
+ const [R,N,B]=l.a;
+ if(cur.hints==1){$('st').checked=true;draw(false);
+  msg.textContent=l.k=='read'?`b = ${B}, so the laser sits at (0, ${B}). The slope ${fracTxt(R,N)} means rise ${R}, run ${N}.`:
+  l.k=='pad'?`The pad is at (0, ${B}), so b = ${B}. The staircase is on`+(md==0?': make the steps land on a crystal.':' and draws from your m and b.'):
+  'The staircase is on'+(md==0?'':' and draws from your answer')+'. Count from the left crystal to the next one: how far up or down, then how far right?';return}
+ const [t1,t2]=l.k=='free'?[l.t[0],l.t[1]]:[[0,B],l.t[0]];
+ const ri=t2[1]-t1[1],ru=t2[0]-t1[0];
+ msg.textContent=`From (${t1[0]}, ${t1[1]}) to (${t2[0]}, ${t2[1]}): rise ${ri}, run ${ru}. That simplifies to ${fracTxt(ri,ru)}.`+(R==0?' A slope of 0 means a flat line.':'')+(l.k=='free'?` Use the same steps from (${t1[0]}, ${t1[1]}) to reach x = 0. That height is b.`:'')+(md==2?' Then write it as y = mx + b.':'');
+}
+
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.k){const el=$(t.dataset.k);el.value=+el.value+(+t.dataset.d);draw(false)}
+ else if(t.dataset.i!=null)load(+t.dataset.i)});
+['b','r','n','tmM','tmB','eqIn'].forEach(k=>$(k).addEventListener('input',()=>draw(false)));
+$('st').addEventListener('change',()=>draw(false));
+$('fire').addEventListener('click',fire);
+$('hint').addEventListener('click',hint);
+$('reset').addEventListener('click',()=>load(st.lv));
+$('next').addEventListener('click',()=>load(Math.min(L.length-1,st.lv+1)));
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.tagName=='INPUT'&&e.target.type!='checkbox'){e.preventDefault();fire()}});
+
+document.querySelector('#key tbody').innerHTML=L.map((l,i)=>`<tr><td>${i+1}</td><td>${MODES[modeOf(i)][0]}</td><td>${ansHTML(l)}</td><td>${l.t.map(t=>`(${t[0]}, ${t[1]})`).join(' ')}</td></tr>`).join('');
+
+load(Math.min(L.length-1,st.lv));
+}
+</script>
+</body>
+</html>
