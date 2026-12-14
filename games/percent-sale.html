@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Percent Sale</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF1F7; --surface:#FFFFFF; --ink:#18224A; --muted:#566089; --line:#D3D9E8;
+  --sale:#D7263D; --sticker:#FFD23F; --block:#1F9E89; --block-ink:#FFFFFF;
+  --good:#1F7A4D; --good-bg:#E2F4E9; --bad:#B42318; --bad-bg:#FDEBE9; --hint-bg:#FFF5D1;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1430; --surface:#18204A; --ink:#EEF1FA; --muted:#A8B0D2; --line:#2F3A72;
+    --sale:#FF6175; --sticker:#FFD23F; --block:#2FBFA6; --block-ink:#0E1430;
+    --good:#72E2A4; --good-bg:#153827; --bad:#FF8C82; --bad-bg:#3E1A20; --hint-bg:#352E12;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1430; --surface:#18204A; --ink:#EEF1FA; --muted:#A8B0D2; --line:#2F3A72;
+  --sale:#FF6175; --sticker:#FFD23F; --block:#2FBFA6; --block-ink:#0E1430;
+  --good:#72E2A4; --good-bg:#153827; --bad:#FF8C82; --bad-bg:#3E1A20; --hint-bg:#352E12;
+  color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Atkinson Hyperlegible",Verdana,"Segoe UI",system-ui,sans-serif;font-size:1.15rem;line-height:1.5}
+h1,h2,.display{font-family:"Bricolage Grotesque","Arial Black",Impact,system-ui,sans-serif;line-height:1.08;letter-spacing:-0.01em;margin:0}
+h1{font-size:clamp(2.4rem,9vw,3.6rem);font-weight:800}
+h2{font-size:clamp(1.6rem,6vw,2.1rem);font-weight:800}
+p{margin:.6rem 0}
+.wrap{max-width:640px;margin:0 auto;padding:1rem 1.1rem 3rem}
+.muted{color:var(--muted)}
+.small{font-size:.95rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:.75rem 1rem;padding:.5rem 0 1rem;flex-wrap:wrap}
+.who{font-weight:700}
+.dots{display:flex;gap:.7rem}
+.dotgroup{display:flex;gap:4px}
+.dot{width:13px;height:13px;border-radius:50%;border:2px solid var(--line)}
+.dot.now{border-color:var(--ink)}
+.dot.ok{background:var(--good);border-color:var(--good)}
+.dot.half{background:var(--sticker);border-color:var(--sticker)}
+.dot.miss{background:var(--bad);border-color:var(--bad)}
+
+.panel{background:var(--surface);border:2px solid var(--line);border-radius:18px;padding:1.4rem}
+.step{color:var(--muted);font-weight:700;margin:0 0 .4rem}
+
+.tag{position:relative;background:var(--surface);border:3px solid var(--ink);border-radius:16px;
+  padding:1.5rem 1.4rem 1.3rem 3.4rem;margin:1.8rem 0 1.2rem}
+.tag::before{content:"";position:absolute;left:1.15rem;top:50%;margin-top:-10px;width:20px;height:20px;border-radius:50%;
+  border:3px solid var(--ink);background:var(--bg)}
+.sticker{position:absolute;right:-8px;top:-24px;background:var(--sticker);color:#18224A;
+  font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;font-weight:800;font-size:1.25rem;
+  padding:.55rem 1rem;border-radius:999px;transform:rotate(5deg);box-shadow:0 3px 0 #18224A}
+@media (prefers-reduced-motion: no-preference){
+  .sticker.pop{animation:pop .35s ease-out}
+  @keyframes pop{from{transform:rotate(-8deg) scale(.6);opacity:0}to{transform:rotate(5deg) scale(1);opacity:1}}
+}
+.tag-item{color:var(--muted);font-weight:700;margin:0;text-transform:capitalize}
+.tag-price{font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;font-weight:800;
+  font-size:clamp(2.6rem,11vw,3.6rem);line-height:1;margin:.15rem 0 0}
+
+.qtext{font-size:1.3rem;margin:0 0 1rem}
+.speak{background:none;border:2px solid var(--line);color:var(--ink);border-radius:999px;font:inherit;font-size:.95rem;
+  padding:.25rem .8rem;cursor:pointer;margin-left:.3rem;white-space:nowrap}
+
+.ansrow{display:flex;gap:.6rem;align-items:stretch;flex-wrap:wrap}
+.field{display:flex;align-items:center;flex:1 1 12rem;border:3px solid var(--ink);border-radius:12px;background:var(--surface);padding:0 .8rem}
+.field span{font-weight:700;font-size:1.4rem;color:var(--muted)}
+.field input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1.5rem;font-weight:700;padding:.6rem .4rem;outline:none}
+.field:focus-within{outline:3px solid var(--sale);outline-offset:2px}
+
+.btn{font:inherit;font-weight:700;font-size:1.15rem;border-radius:12px;padding:.75rem 1.4rem;cursor:pointer;border:3px solid var(--ink)}
+.btn.primary{background:var(--ink);color:var(--surface)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.link{border:0;background:none;color:var(--muted);text-decoration:underline;padding:.5rem 0;font-weight:400;font-size:1rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sale);outline-offset:2px}
+
+.fb{border-radius:12px;padding:.9rem 1.1rem;margin-top:1rem;font-weight:700}
+.fb.good{background:var(--good-bg);color:var(--good)}
+.fb.bad{background:var(--bad-bg);color:var(--bad)}
+.fb.show{background:var(--hint-bg);color:var(--ink);font-weight:400}
+.fb.show strong{font-weight:700}
+
+.hint{background:var(--hint-bg);border-radius:14px;padding:1rem 1.1rem;margin-top:1rem}
+.hint p{margin:.3rem 0}
+
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin:.8rem 0}
+.cell{height:58px;border:2px solid var(--block);background:var(--surface);color:var(--ink);border-radius:7px;
+  font:inherit;font-size:.82rem;font-weight:700;padding:0;cursor:pointer}
+.bar20 .cell{height:40px}
+.cell.on{background:var(--block);color:var(--block-ink)}
+.cell:disabled{cursor:default}
+.whole{background:var(--block);color:var(--block-ink);border-radius:8px;padding:1rem;text-align:center;font-weight:700;margin:.8rem 0}
+.count{font-weight:700}
+
+.receipt{background:var(--surface);border:2px solid var(--line);border-radius:6px;padding:1.4rem 1.4rem 1.6rem;margin-top:1rem;
+  box-shadow:0 6px 0 -3px var(--line)}
+.receipt h2{text-align:center}
+.rule{border:0;border-top:2px dashed var(--line);margin:1rem 0}
+.row{display:flex;justify-content:space-between;gap:1rem;padding:.2rem 0}
+.row b{text-align:right}
+.big{font-size:1.4rem}
+.code{display:block;text-align:center;background:var(--sticker);color:#18224A;border-radius:12px;padding:.8rem;margin-top:.8rem;
+  font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;font-weight:800;font-size:2.4rem;letter-spacing:.12em}
+label{font-weight:700;display:block;margin:1rem 0 .35rem}
+.plain{width:100%;font:inherit;font-size:1.2rem;padding:.65rem .8rem;border:3px solid var(--ink);border-radius:12px;background:var(--surface);color:var(--ink)}
+ul.levels{padding-left:1.2rem;margin:.6rem 0}
+
+.hud{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:700;margin:.8rem 0 .4rem}
+.prompt{font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;font-size:clamp(1.7rem,7vw,2.3rem);font-weight:800;text-align:center;margin:.3rem 0 .6rem;min-height:1.2em}
+.arena{position:relative;height:min(52vh,380px);border:3px solid var(--ink);border-radius:16px;overflow:hidden;background:var(--surface)}
+.droprow{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:.7rem;will-change:transform}
+.droptag{font-family:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;font-weight:800;font-size:clamp(1.25rem,5vw,1.7rem);
+  background:var(--sticker);color:#18224A;border:3px solid #18224A;border-radius:12px;padding:.85rem .2rem;cursor:pointer;box-shadow:0 3px 0 #18224A}
+.droptag.right{background:var(--good);color:var(--surface)}
+.droptag.wrong{background:var(--bad);color:var(--surface)}
+.droptag:disabled{cursor:default}
+.floor{position:absolute;left:0;right:0;bottom:0;height:12px;background:repeating-linear-gradient(45deg,var(--sale) 0 10px,transparent 10px 20px)}
+.gpop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:700;font-size:1.25rem;background:var(--ink);color:var(--surface);
+  padding:.55rem 1.1rem;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center;width:max-content;max-width:90%}
+.gpop.show{opacity:1}
+</style>
+</head>
+<body>
+<main class="wrap" id="app" aria-live="polite"></main>
+<script>
+(function(){
+const LS_KEY='percent-sale-v1';
+const ITEMS=['sneakers','hoodie','headphones','jersey','backpack','video game','phone case','winter jacket','game controller','beanie'];
+const GROUPS=['have a part-time job','play a school sport','ride the bus to school','have a pet at home'];
+const PRAISE=['Nice work!','Correct!','You got it!','Exactly right!','Nailed it!'];
+const LEVELS=[
+  {name:'Easy blocks', about:'10%, 25%, and 50% of a price.'},
+  {name:'Build it', about:'Percents like 20%, 70%, 5%, and 15%. Some questions are about people, not money.'},
+  {name:'Real life', about:'Sales, tips, and tax with any percent. Some answers have cents.'}
+];
+const canSpeak='speechSynthesis' in window;
+
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const r2=x=>Math.round(x*100)/100;
+const close=(x,y)=>Math.abs(x-y)<0.011;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmt(x,money){x=r2(x);if(!money)return String(x);return Number.isInteger(x)?'$'+x:'$'+x.toFixed(2)}
+function dec(r){return r<10?'0.0'+r:'0.'+r}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function niceDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}
+function normName(n){return String(n).toLowerCase().replace(/[^a-z]/g,'')}
+function makeCode(name,correct,date){
+  const s=normName(name)+'|'+correct+'|'+date;let h=5381;
+  for(let i=0;i<s.length;i++){h=((h*33)^s.charCodeAt(i))>>>0}
+  const A='ACDEFHJKMNPRTUVWXY3479';let out='';
+  for(let i=0;i<4;i++){out+=A[h%A.length];h=Math.floor(h/A.length)}
+  return out;
+}
+
+function makeQ(level,forceR){
+  let ctx,p,r;
+  if(level===0){ctx='discount';r=forceR||rand([10,50,25]);p=rand([20,40,60,80,100,120,160,200,240])}
+  else if(level===1){
+    ctx=rand(['discount','discount','students','tip']);
+    if(ctx==='tip'){r=rand([15,20]);p=rand([40,60,80,120])}
+    else if(ctx==='students'){r=rand([20,30,40,60,70,5,15]);p=rand([100,200,300,400,500])}
+    else{r=rand([20,30,40,60,70,80,90,5,15]);p=rand([40,60,80,120,140,160,180,200,300])}
+  }else{
+    ctx=rand(['discount','discount','tax','tip','students']);
+    if(ctx==='discount'){r=rand([15,35,45,65,75,12]);p=rand([24,36,48,64,85,90,130,250,45])}
+    if(ctx==='tax'){r=rand([6,7,8]);p=rand([25,40,60,85,120,150])}
+    if(ctx==='tip'){r=rand([15,18,20]);p=rand([24,36,45,52,68,90])}
+    if(ctx==='students'){r=rand([8,12,35,45,65]);p=rand([200,300,400,500,600])}
+  }
+  return {ctx,p,r,ans:r2(p*r/100),item:rand(ITEMS),group:rand(GROUPS)};
+}
+function makeLevel(level){
+  const out=[],seen=new Set();const firstRs=[10,50,25];
+  while(out.length<5){
+    const q=makeQ(level,level===0&&out.length<3?firstRs[out.length]:null);
+    const k=q.p+'|'+q.r;if(seen.has(k))continue;seen.add(k);out.push(q);
+  }
+  return out;
+}
+const isMoney=q=>q.ctx!=='students';
+function qText(q){
+  const pl=q.item==='sneakers';
+  const cost=pl?'cost':'costs';
+  if(q.ctx==='discount')return `The ${q.item} ${cost} ${fmt(q.p,1)}. ${pl?'They’re':'It’s'} ${q.r}% off. How much money do you save?`;
+  if(q.ctx==='tax')return `The ${q.item} ${cost} ${fmt(q.p,1)}. Sales tax is ${q.r}%. How much is the tax?`;
+  if(q.ctx==='tip')return `Your food bill is ${fmt(q.p,1)}. You leave a ${q.r}% tip. How much is the tip?`;
+  return `There are ${q.p} students in the 10th grade. ${q.r}% of them ${q.group}. How many students is that?`;
+}
+function tagLabel(q){return q.ctx==='tip'?'Food bill':q.ctx==='students'?'10th grade':q.item}
+function tagPrice(q){return q.ctx==='students'?q.p+' students':fmt(q.p,1)}
+function sticker(q){return q.ctx==='discount'?q.r+'% off':q.ctx==='tax'?'+'+q.r+'% tax':q.ctx==='tip'?q.r+'% tip':q.r+'%'}
+function cellInfo(q){
+  const cellPct=q.r%10===0?10:q.r%5===0?5:0;
+  if(!cellPct)return null;
+  return {cellPct,cells:100/cellPct,cellVal:r2(q.p*cellPct/100),need:q.r/cellPct};
+}
+function diagnose(q,a){
+  const m=isMoney(q);
+  if(close(a,q.p*q.r))return `It looks like you multiplied by ${q.r} instead of ${q.r}%. Change the percent to a decimal first: ${q.r} ÷ 100 = ${dec(q.r)}.`;
+  if(q.ctx==='discount'&&close(a,q.p-q.ans))return `${fmt(a,1)} is the price after the sale. The question asks how much you save, which is only the ${q.r}% part.`;
+  if((q.ctx==='tax'||q.ctx==='tip')&&close(a,q.p+q.ans))return `${fmt(a,1)} is the total with the ${q.ctx}. The question asks for just the ${q.ctx}.`;
+  if(close(a,q.p))return `That’s the whole amount, which is 100%. You only need ${q.r}% of it.`;
+  if(close(a,q.p/q.r))return `It looks like you divided by ${q.r}. Percent means “out of 100,” so divide by 100 to find 1%, or by 10 to find 10%.`;
+  if(close(a,q.ans*10))return `So close! Check the decimal point. Your answer is 10 times too big.`;
+  if(close(a,q.ans/10))return `So close! Check the decimal point. Your answer is 10 times too small.`;
+  return S.cur.hint?`Not quite. Use the blocks to check your work, then try once more.`:`Not quite. Tap “Show me a hint” for help, then try once more.`;
+}
+function worked(q){
+  const m=isMoney(q),c=cellInfo(q);
+  let s=`<strong>The answer is ${fmt(q.ans,m)}.</strong> `;
+  if(c)s+=`Each ${c.cellPct}% block is ${fmt(c.cellVal,m)}, and ${q.r}% is ${c.need} block${c.need>1?'s':''}: ${c.need} × ${fmt(c.cellVal,m)} = ${fmt(q.ans,m)}. `;
+  else s+=`1% is ${fmt(q.p/100,m)}, so ${q.r}% is ${q.r} × ${fmt(q.p/100,m)} = ${fmt(q.ans,m)}. `;
+  s+=`Or: ${dec(q.r)} × ${q.p} = ${r2(q.ans)}.`;
+  return s;
+}
+
+function fresh(){return {phase:'start',name:'',lessonStep:0,lessonShaded:0,level:0,qIndex:0,levels:null,results:[[],[],[]],
+  hints:0,start:null,end:null,date:null,bonusCorrect:0,bonusTried:0,bonusQ:null,cur:null}}
+function newCur(){return {tries:0,hint:false,shaded:0,fb:null,done:false,last:''}}
+function load(){try{const s=localStorage.getItem(LS_KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(S))}catch(e){}}
+let S=load()||fresh();
+let ui={confirmReset:false};
+
+function totals(){
+  let correct=0,first=0;const per=S.results.map(l=>l.filter(x=>x.correct).length);
+  S.results.forEach(l=>l.forEach(x=>{if(x.correct)correct++;if(x.first)first++}));
+  return {correct,first,per};
+}
+function currentQ(){return S.phase==='bonus'?S.bonusQ:S.levels[S.level][S.qIndex]}
+
+function topbar(){
+  let dots='<div class="dots" aria-label="Progress">';
+  for(let L=0;L<3;L++){
+    dots+='<div class="dotgroup">';
+    for(let i=0;i<5;i++){
+      const r=S.results[L][i];let c='dot';
+      if(r)c+=r.first?' ok':r.correct?' half':' miss';
+      else if(S.phase==='q'&&L===S.level&&i===S.qIndex)c+=' now';
+      dots+=`<span class="${c}"></span>`;
+    }
+    dots+='</div>';
+  }
+  dots+='</div>';
+  return `<div class="topbar"><span class="who">${esc(S.name)}</span>${dots}</div>`;
+}
+function speakBtn(text){return canSpeak?`<button class="speak" data-action="speak" data-text="${esc(text)}" aria-label="Read this out loud">🔊 Read it</button>`:''}
+function barHTML(cells,cellVal,shaded,interactive,money){
+  let h=`<div class="bar ${cells===20?'bar20':''}">`;
+  for(let i=0;i<cells;i++){
+    const on=i<shaded;const lab=fmt(cellVal,money);
+    const show=cells===10&&lab.length<=5;
+    h+=`<button type="button" class="cell ${on?'on':''}" ${interactive?`data-action="cell" data-i="${i}"`:'disabled'} aria-pressed="${on}" aria-label="Block ${i+1}, ${lab}">${show?lab:''}</button>`;
+  }
+  return h+'</div>';
+}
+
+function vStart(){
+  const t=S.levels?totals():null;
+  let resume='';
+  if(S.name&&S.phase!=='start'){
+    const done=S.phase==='summary'||S.phase==='bonus';
+    resume=`<div class="panel" style="margin-top:1.4rem">
+      <p><strong>Welcome back, ${esc(S.name)}.</strong> ${done?'You already finished.':'Your progress is saved.'}</p>
+      <div class="btnrow"><button class="btn primary" data-action="resume">${done?'See my results':'Keep going'}</button>
+      ${ui.confirmReset?`<button class="btn ghost" data-action="reset">Yes, erase and start over</button>`:`<button class="btn ghost" data-action="askReset">Start over</button>`}</div>
+      ${ui.confirmReset?'<p class="small muted">Starting over erases your score.</p>':''}
+    </div>`;
+    return `<h1>Percent Sale</h1><p class="muted">Find a percent of a price.</p>${resume}`;
+  }
+  return `<h1>Percent Sale</h1>
+  <p>Everything in the store is on sale. Your job is to figure out what each percent is worth.</p>
+  <p class="muted">There’s a short lesson, then 3 levels with 5 questions each. Hints are always there if you get stuck. At the end you get a receipt and a code to show your teacher.</p>
+  <label for="name">Your first name and last initial</label>
+  <input id="name" class="plain" autocomplete="off" placeholder="Example: Maria G" value="${esc(S.name)}">
+  <div class="btnrow"><button class="btn primary" data-action="start">Start</button></div>
+  <p id="nameErr" class="small" style="color:var(--bad)"></p>`;
+}
+
+function vLesson(){
+  const st=S.lessonStep;let body='';
+  const steps=[
+    {t:'Percent means “out of 100”',
+     say:'Percent means out of 100. 100 percent is the whole thing. If sneakers cost 80 dollars, then 100 percent of the price is 80 dollars.',
+     h:`<p>100% is the whole thing. If sneakers cost $80, then 100% of the price is $80.</p><div class="whole">100% = $80</div>`},
+    {t:'Cut the whole into 10 blocks',
+     say:'Cut the price into 10 equal blocks. Each block is 10 percent. To find 10 percent, divide by 10. 80 divided by 10 is 8, so each block is worth 8 dollars.',
+     h:`<p>Cut the price into 10 equal blocks. Each block is 10%.</p><p>To find 10%, divide by 10: $80 ÷ 10 = $8. Each block is worth $8.</p>${barHTML(10,8,10,false,1)}`},
+    {t:'Build any percent from blocks',
+     say:'To find 30 percent, shade 3 blocks. Tap the blocks to shade 30 percent.',
+     h:`<p>To find 30% of $80, shade 3 blocks. Tap the blocks to shade 30%.</p>${barHTML(10,8,S.lessonShaded,true,1)}
+       <p class="count">Shaded: ${S.lessonShaded*10}%</p>
+       ${S.lessonShaded===3?'<div class="fb good">Yes! 3 blocks × $8 = $24. So 30% of $80 is $24.</div>':''}`},
+    {t:'Shortcut: use a decimal',
+     say:'You can also change the percent to a decimal. 30 percent is 30 divided by 100, which is 0.30. Multiply 0.30 times 80 to get 24. Same answer. Use whichever way makes sense to you.',
+     h:`<p>You can also change the percent to a decimal: 30% = 30 ÷ 100 = 0.30.</p>
+        <div class="whole">0.30 × $80 = $24</div><p>Same answer! Use whichever way makes sense to you. The blocks will be in every hint.</p>`}
+  ];
+  const s=steps[st];
+  return `${topbar()}<div class="panel"><p class="step">Lesson, part ${st+1} of 4</p><h2>${s.t}</h2>${s.h}
+    <div class="btnrow">${st>0?'<button class="btn ghost" data-action="lessonBack">Back</button>':''}
+    <button class="btn primary" data-action="lessonNext">${st===3?'Start Level 1':'Next'}</button>${speakBtn(s.say)}</div></div>`;
+}
+
+function vIntro(){
+  const L=LEVELS[S.level];
+  return `${topbar()}<div class="panel"><p class="step">Level ${S.level+1} of 3</p><h2>${L.name}</h2><p>${L.about}</p>
+  <p class="muted small">You get two tries on each question. Hints don’t take away points.</p>
+  <div class="btnrow"><button class="btn primary" data-action="beginLevel">Start Level ${S.level+1}</button></div></div>`;
+}
+
+function vQuestion(bonus){
+  const q=currentQ(),c=S.cur,m=isMoney(q),ci=cellInfo(q);
+  const head=bonus?`<p class="step">Bonus round: ${S.bonusCorrect} correct so far</p>`
+    :`<p class="step">Level ${S.level+1}, question ${S.qIndex+1} of 5</p>`;
+  let hint='';
+  if(c.hint){
+    if(ci){
+      const whole=fmt(q.p,m);
+      hint=`<div class="hint"><p><strong>Each block is ${ci.cellPct}%.</strong> ${whole} ÷ ${ci.cells} = ${fmt(ci.cellVal,m)}, so each block is worth ${fmt(ci.cellVal,m)}.</p>
+        <p>Tap blocks to shade ${q.r}%.</p>${barHTML(ci.cells,ci.cellVal,c.shaded,!c.done,m)}
+        <p class="count">Shaded: ${c.shaded*ci.cellPct}%</p>
+        ${c.shaded===ci.need?`<p>That’s ${ci.need} block${ci.need>1?'s':''}. Add them up: ${ci.need} × ${fmt(ci.cellVal,m)} = ?</p>`:''}
+        <p class="small muted">Shortcut: ${q.r}% = ${dec(q.r)}. Multiply ${dec(q.r)} × ${q.p}.</p></div>`;
+    }else{
+      hint=`<div class="hint"><p><strong>Find 1% first.</strong> ${fmt(q.p,m)} ÷ 100 = ${fmt(q.p/100,m)}.</p>
+        <p>You need ${q.r}%, so multiply: ${q.r} × ${fmt(q.p/100,m)} = ?</p>
+        <p class="small muted">Shortcut: ${q.r}% = ${dec(q.r)}. Multiply ${dec(q.r)} × ${q.p}.</p></div>`;
+    }
+  }
+  const fb=c.fb?`<div class="fb ${c.fb.type}">${c.fb.msg}</div>`:'';
+  const nextLabel=bonus?'Next question':(S.qIndex===4?'Finish level':'Next question');
+  return `${bonus?`<div class="topbar"><span class="who">${esc(S.name)}</span></div>`:topbar()}${head}
+  <div class="tag"><span class="sticker ${c.tries===0&&!c.hint?'pop':''}">${sticker(q)}</span>
+    <p class="tag-item">${esc(tagLabel(q))}</p><p class="tag-price">${tagPrice(q)}</p></div>
+  <p class="qtext">${qText(q)} ${speakBtn(qText(q))}</p>
+  ${c.done?'':`<div class="ansrow"><label class="sr" for="answer">Your answer</label>
+    <div class="field">${m?'<span>$</span>':''}<input id="answer" inputmode="decimal" autocomplete="off" value="${esc(c.last)}" placeholder="${m?'0.00':'0'}"></div>
+    <button class="btn primary" data-action="check">Check</button></div>`}
+  ${fb}
+  ${!c.done&&!c.hint?'<div class="btnrow"><button class="btn ghost" data-action="hint">Show me a hint</button></div>':''}
+  ${hint}
+  ${c.done?`<div class="btnrow"><button class="btn primary" id="nextBtn" data-action="${bonus?'bonusNext':'next'}">${nextLabel}</button>
+    ${bonus?'<button class="btn ghost" data-action="toSummary">Back to my receipt</button>':''}</div>`:''}`;
+}
+
+function vLevelDone(){
+  const got=S.results[S.level].filter(x=>x.correct).length;
+  const last=S.level===2;
+  const msg=got===5?'Perfect level!':got>=4?'Great job.':got>=3?'Good work. Keep using the blocks when you need them.':'Keep going. Open a hint on every question in the next level.';
+  return `${topbar()}<div class="panel"><p class="step">Level ${S.level+1} done</p><h2>${got} of 5 correct</h2><p>${msg}</p>
+  <div class="btnrow"><button class="btn primary" data-action="afterLevel">${last?'See my receipt':'Go to Level '+(S.level+2)}</button></div></div>`;
+}
+
+function vSummary(){
+  const t=totals();const mins=Math.max(1,Math.round(((S.end||Date.now())-S.start)/60000));
+  const code=makeCode(S.name,t.correct,S.date);
+  return `<div class="receipt"><h2>Receipt</h2><p class="muted" style="text-align:center;margin:.3rem 0 0">Percent Sale</p>
+  <hr class="rule">
+  <div class="row"><span>Name</span><b>${esc(S.name)}</b></div>
+  <div class="row"><span>Date</span><b>${niceDate(S.date)}</b></div>
+  <hr class="rule">
+  <div class="row"><span>Level 1: Easy blocks</span><b>${t.per[0]} / 5</b></div>
+  <div class="row"><span>Level 2: Build it</span><b>${t.per[1]} / 5</b></div>
+  <div class="row"><span>Level 3: Real life</span><b>${t.per[2]} / 5</b></div>
+  <hr class="rule">
+  <div class="row big"><span>Total correct</span><b>${t.correct} / 15</b></div>
+  <div class="row"><span>Right on first try</span><b>${t.first}</b></div>
+  <div class="row"><span>Hints used</span><b>${S.hints}</b></div>
+  <div class="row"><span>Time</span><b>${mins} min</b></div>
+  ${S.best?`<div class="row"><span>Tag Drop best score</span><b>${S.best}</b></div>`:''}
+  <hr class="rule">
+  <p style="text-align:center;margin:0">Completion code</p><span class="code">${code}</span>
+  </div>
+  <p><strong>Take a screenshot of this receipt</strong> or copy it onto your exit slip, then turn it in.</p>
+  <div class="btnrow"><button class="btn primary" data-action="bonus">Play Tag Drop</button></div>
+  <p class="small muted">Finished early? Tag Drop is a bonus game. It doesn’t change your score.</p>`;
+}
+
+function vTeacher(){
+  return `<h2>Check a completion code</h2>
+  <p class="muted">Type what’s on the student’s receipt. If the code below matches theirs, the score is real.</p>
+  <label for="tName">Student name (as typed)</label><input id="tName" class="plain" autocomplete="off">
+  <label for="tScore">Total correct (out of 15)</label><input id="tScore" class="plain" inputmode="numeric">
+  <label for="tDate">Date they played</label><input id="tDate" class="plain" type="date" value="${today()}">
+  <p style="margin-top:1.2rem">Expected code:</p><span class="code" id="tOut">----</span>
+  <p class="small muted">Capital letters, spaces, and punctuation in the name don’t matter.</p>
+  <div class="btnrow"><button class="btn ghost" data-action="leaveTeacher">Back to the game</button></div>`;
+}
+
+let G=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function distractors(q){
+  const a=q.ans,c=cellInfo(q),m=isMoney(q),out=[];
+  const cand=shuffle([a*10,a/10,a*2,a/2,q.p/100*(q.r+10),q.p/100*Math.max(1,q.r-10)].concat(c?[a+c.cellVal,a-c.cellVal]:[]));
+  cand.unshift(q.p-a);
+  for(let x of cand){x=r2(x);if(x>0&&!close(x,a)&&!out.some(o=>close(o,x))&&(m||Number.isInteger(x)))out.push(x);if(out.length===2)break}
+  let k=1;while(out.length<2){const x=r2(a+k*(m?5:10));if(!out.some(o=>close(o,x)))out.push(x);k++}
+  return out;
+}
+function vGame(){
+  return `<div class="topbar"><span class="who">${esc(S.name)}</span><span class="who">Best: <span id="gBest">${S.best||0}</span></span></div>
+  <h2>Tag Drop</h2>
+  <p class="muted small">Tap the tag with the right answer before it hits the floor. Get several right in a row for bonus points.</p>
+  <div class="hud"><span>Score <b id="gScore">0</b></span><span id="gCombo"></span><span id="gLives"></span></div>
+  <div class="prompt" id="gPrompt" aria-live="assertive"></div>
+  <div class="arena" id="arena"><div class="droprow" id="dropRow"></div><div class="floor"></div><div class="gpop" id="gPop"></div></div>
+  <div id="gOver"></div>
+  <div class="btnrow"><button class="btn ghost" data-action="toSummary">Back to my receipt</button></div>`;
+}
+function stopGame(){if(G){G.over=true;cancelAnimationFrame(G.raf);clearTimeout(G.to)}}
+function hud(){
+  const $=id=>document.getElementById(id);if(!$('gScore'))return;
+  $('gScore').textContent=G.score;
+  $('gLives').textContent='❤️'.repeat(Math.max(0,G.lives))+'🤍'.repeat(3-Math.max(0,G.lives));
+  $('gLives').setAttribute('aria-label',Math.max(0,G.lives)+' lives left');
+  $('gCombo').textContent=G.combo>=2?G.combo+' in a row!':'';
+}
+function gpop(msg){const p=document.getElementById('gPop');if(!p)return;p.textContent=msg;p.classList.add('show');clearTimeout(G.popT);G.popT=setTimeout(()=>p.classList.remove('show'),1300)}
+function gameStart(){
+  stopGame();G={score:0,lives:3,combo:0,round:0,correct:0,over:false};
+  const o=document.getElementById('gOver');if(o)o.innerHTML='';hud();nextRound();
+}
+function nextRound(){
+  if(!G||G.over)return;const row=document.getElementById('dropRow');if(!row){stopGame();return}
+  G.round++;const level=G.round<=5?0:G.round<=12?1:2;const q=makeQ(level);G.q=q;
+  const m=isMoney(q);const vals=shuffle([q.ans,...distractors(q)]);
+  row.innerHTML=vals.map(v=>`<button type="button" class="droptag" data-action="tag" data-v="${v}">${fmt(v,m)}</button>`).join('');
+  document.getElementById('gPrompt').textContent=`Find ${q.r}% of ${tagPrice(q)}`;
+  row.style.transform='translateY(0)';
+  G.dur=Math.max(3.5,9-G.correct*0.35)*1000;G.t0=performance.now();G.locked=false;
+  cancelAnimationFrame(G.raf);G.raf=requestAnimationFrame(loop);
+}
+function loop(ts){
+  if(!G||G.over||G.locked)return;
+  const arena=document.getElementById('arena'),row=document.getElementById('dropRow');if(!arena||!row){stopGame();return}
+  const maxY=arena.clientHeight-row.offsetHeight-6;
+  const y=Math.min(maxY,Math.max(0,(ts-G.t0)/G.dur*maxY));
+  row.style.transform=`translateY(${y}px)`;
+  if(y>=maxY){showRight();miss(`Too slow! It was ${fmt(G.q.ans,isMoney(G.q))}.`);return}
+  G.raf=requestAnimationFrame(loop);
+}
+function showRight(){document.querySelectorAll('.droptag').forEach(b=>{if(close(+b.dataset.v,G.q.ans))b.classList.add('right');b.disabled=true})}
+function tagTap(b){
+  if(!G||G.locked||G.over)return;G.locked=true;
+  if(close(+b.dataset.v,G.q.ans)){
+    G.combo++;G.correct++;const pts=10+Math.min(20,(G.combo-1)*5);G.score+=pts;
+    showRight();gpop(G.combo>=3?`+${pts}  (${G.combo} in a row!)`:`+${pts}`);hud();G.to=setTimeout(nextRound,700);
+  }else{
+    b.classList.add('wrong');showRight();
+    miss(`${G.q.r}% of ${tagPrice(G.q)} is ${fmt(G.q.ans,isMoney(G.q))}.`);
+  }
+}
+function miss(msg){G.locked=true;G.combo=0;G.lives--;hud();gpop(msg);G.to=setTimeout(G.lives<=0?gameOver:nextRound,1700)}
+function gameOver(){
+  if(!G)return;G.over=true;
+  const nb=G.score>(S.best||0);if(nb){S.best=G.score;save()}
+  const b=document.getElementById('gBest');if(b)b.textContent=S.best||0;
+  const row=document.getElementById('dropRow');if(row)row.innerHTML='';
+  const pr=document.getElementById('gPrompt');if(pr)pr.textContent='Game over';
+  const o=document.getElementById('gOver');
+  if(o)o.innerHTML=`<div class="panel" style="margin-top:1rem"><h2>${nb&&G.score>0?'New best score!':'Nice try!'}</h2>
+    <p>Score: <b>${G.score}</b>. You got ${G.correct} right.</p>
+    <div class="btnrow"><button class="btn primary" data-action="gameStart">Play again</button></div></div>`;
+}
+document.addEventListener('visibilitychange',()=>{
+  if(!G||G.over)return;
+  if(document.hidden)G.hiddenAt=performance.now();
+  else if(G.hiddenAt){G.t0+=performance.now()-G.hiddenAt;G.hiddenAt=null}
+});
+
+const app=document.getElementById('app');
+function render(){
+  if(location.hash==='#teacher'){app.innerHTML=vTeacher();bindTeacher();return}
+  let h='';
+  switch(S.phase){
+    case 'start':h=vStart();break;
+    case 'lesson':h=S.name&&ui.atStart?vStart():vLesson();break;
+    case 'intro':h=ui.atStart?vStart():vIntro();break;
+    case 'q':h=ui.atStart?vStart():vQuestion(false);break;
+    case 'levelDone':h=ui.atStart?vStart():vLevelDone();break;
+    case 'summary':h=ui.atStart?vStart():vSummary();break;
+    case 'bonus':h=ui.atStart?vStart():vGame();break;
+  }
+  app.innerHTML=h;
+  if(S.phase==='bonus'&&!ui.atStart){gameStart();return}
+  const a=document.getElementById('answer');
+  const n=document.getElementById('nextBtn');
+  if(a)a.focus({preventScroll:true});else if(n)n.focus({preventScroll:true});
+}
+function bindTeacher(){
+  const upd=()=>{
+    const n=document.getElementById('tName').value,s=document.getElementById('tScore').value.trim(),d=document.getElementById('tDate').value;
+    document.getElementById('tOut').textContent=(normName(n)&&s!==''&&d)?makeCode(n,parseInt(s,10),d):'----';
+  };
+  ['tName','tScore','tDate'].forEach(id=>document.getElementById(id).addEventListener('input',upd));
+}
+window.addEventListener('hashchange',render);
+
+function record(correct){
+  const c=S.cur;
+  if(S.phase==='bonus'){S.bonusTried++;if(correct)S.bonusCorrect++;return}
+  S.results[S.level][S.qIndex]={correct,first:correct&&c.tries===1,hint:c.hint};
+}
+const act={
+  start(){
+    const v=(document.getElementById('name').value||'').trim();
+    if(normName(v).length<2){document.getElementById('nameErr').textContent='Type your first name and last initial to start.';return 'norender'}
+    S=fresh();S.name=v;S.phase='lesson';S.start=Date.now();S.date=today();
+    S.levels=[makeLevel(0),makeLevel(1),makeLevel(2)];ui.atStart=false;
+  },
+  resume(){if(S.phase==='bonus')S.phase='summary';ui.atStart=false;ui.confirmReset=false},
+  askReset(){ui.confirmReset=true},
+  reset(){S=fresh();ui={confirmReset:false}},
+  speak(b){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(b.dataset.text);u.rate=.9;speechSynthesis.speak(u)}catch(e){}return 'norender'},
+  lessonNext(){if(S.lessonStep<3)S.lessonStep++;else{S.phase='intro';S.level=0}},
+  lessonBack(){if(S.lessonStep>0)S.lessonStep--},
+  cell(b){
+    const i=+b.dataset.i;
+    if(S.phase==='lesson'){S.lessonShaded=(i+1===S.lessonShaded)?i:i+1;return}
+    const a=document.getElementById('answer');if(a)S.cur.last=a.value;
+    S.cur.shaded=(i+1===S.cur.shaded)?i:i+1;
+  },
+  beginLevel(){S.phase='q';S.qIndex=0;S.cur=newCur()},
+  hint(){const a=document.getElementById('answer');if(a)S.cur.last=a.value;if(!S.cur.hint){S.cur.hint=true;if(S.phase!=='bonus')S.hints++}},
+  check(){
+    const c=S.cur,q=currentQ();if(c.done)return;
+    const raw=(document.getElementById('answer').value||'');c.last=raw;
+    const v=raw.replace(/[$,\s]/g,'').replace(/students?/i,'');
+    const a=parseFloat(v);
+    if(v===''||isNaN(a)||!/^-?\d*\.?\d+$/.test(v)){c.fb={type:'bad',msg:isMoney(q)?'Type a number, like 24 or 7.50.':'Type a whole number, like 30.'};return}
+    c.tries++;
+    if(close(a,q.ans)){c.done=true;c.fb={type:'good',msg:`${rand(PRAISE)} ${q.r}% of ${tagPrice(q)} is ${fmt(q.ans,isMoney(q))}.`};record(true)}
+    else if(c.tries<2){c.fb={type:'bad',msg:diagnose(q,a)}}
+    else{c.done=true;c.fb={type:'show',msg:worked(q)};record(false)}
+  },
+  next(){if(S.qIndex<4){S.qIndex++;S.cur=newCur()}else{S.phase='levelDone'}},
+  afterLevel(){if(S.level<2){S.level++;S.phase='intro'}else{S.phase='summary';S.end=Date.now()}},
+  bonus(){S.phase='bonus'},
+  toSummary(){stopGame();S.phase='summary'},
+  gameStart(){gameStart();return 'norender'},
+  tag(b){tagTap(b);return 'norender'},
+  leaveTeacher(){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}render();return 'norender'}
+};
+ui.atStart=!!(S.name&&S.phase!=='start');
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-action]');if(!b||b.disabled)return;
+  const f=act[b.dataset.action];if(!f)return;
+  const r=f(b);if(r!=='norender'){save();render()}
+});
+app.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(e.target.id==='answer'){e.preventDefault();act.check();save();render()}
+  else if(e.target.id==='name'){e.preventDefault();if(act.start()!=='norender'){save();render()}}
+});
+render();
+})();
+</script>
+</body>
+</html>
