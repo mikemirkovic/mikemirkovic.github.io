@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr. Mirk's Math Games</title>
+<meta name="description" content="Math games for Algebra 1, Geometry and Algebra 2.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F5FB; --surface:#FFFFFF; --ink:#16204A; --muted:#55608A; --line:#D7DCEB;
+  --alg1:#2F6FE0; --alg1-soft:#E6EEFD;
+  --geo:#0F8F80;  --geo-soft:#DDF3EF;
+  --alg2:#C2410C; --alg2-soft:#FDEBDD;
+  --more:#7C3AED; --more-soft:#EEE6FD;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 "Atkinson Hyperlegible",Verdana,system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{background:var(--ink);color:#fff;padding:40px 0 34px}
+header h1{font:800 clamp(34px,6vw,56px)/1.05 "Bricolage Grotesque","Arial Black",system-ui,sans-serif;margin:0 0 10px;letter-spacing:-.01em}
+header h1 span{color:#FFD23F}
+header p{margin:0;color:#C9D0EE;font-size:19px;max-width:46ch}
+nav{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:8px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+nav a{text-decoration:none;font-weight:700;font-size:16px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);min-height:44px;display:inline-flex;align-items:center}
+nav a:hover{border-color:var(--ink)}
+section{padding:34px 0 8px;scroll-margin-top:70px}
+.sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+h2{font:800 30px/1.1 "Bricolage Grotesque","Arial Black",system-ui,sans-serif;margin:0}
+.count{color:var(--muted);font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:2px solid var(--line);border-top:8px solid var(--c);border-radius:16px;padding:18px 18px 16px;text-decoration:none;transition:transform .12s ease,border-color .12s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--c)}
+.card:focus-visible{outline:3px solid var(--c);outline-offset:3px}
+.topic{align-self:flex-start;font-size:14px;font-weight:700;color:var(--c);background:var(--soft);border-radius:999px;padding:3px 12px}
+.card h3{font:800 24px/1.15 "Bricolage Grotesque","Arial Black",system-ui,sans-serif;margin:0}
+.card p{margin:0;color:var(--muted);font-size:16px;flex:1}
+.play{margin-top:6px;font-weight:700;color:var(--c)}
+.empty{background:var(--surface);border:2px dashed var(--line);border-radius:16px;padding:18px;color:var(--muted);margin:0}
+#algebra-1{--c:var(--alg1);--soft:var(--alg1-soft)}
+#geometry{--c:var(--geo);--soft:var(--geo-soft)}
+#algebra-2{--c:var(--alg2);--soft:var(--alg2-soft)}
+#more{--c:var(--more);--soft:var(--more-soft)}
+nav a[href="#algebra-1"]{color:var(--alg1)} nav a[href="#geometry"]{color:var(--geo)}
+nav a[href="#algebra-2"]{color:var(--alg2)} nav a[href="#more"]{color:var(--more)}
+footer{color:var(--muted);font-size:15px;padding:40px 0 48px}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Mr. Mirk's <span>Math Games</span></h1>
+    <p>Pick your class, then pick a game. Each game opens in a new tab.</p>
+  </div>
+</header>
+
+<nav aria-label="Classes">
+  <div class="wrap">
+    <a href="#algebra-1">Algebra 1</a>
+    <a href="#geometry">Geometry</a>
+    <a href="#algebra-2">Algebra 2</a>
+    <a href="#more">More practice</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section id="algebra-1" aria-labelledby="h-alg1">
+    <div class="sec-head"><h2 id="h-alg1">Algebra 1</h2><span class="count">2 games</span></div>
+    <div class="grid">
+      <a class="card" href="games/laser-line.html" target="_blank" rel="noopener">
+        <span class="topic">Slope-intercept form</span>
+        <h3>Laser Line</h3>
+        <p>Aim a laser with y = mx + b to hit every crystal. 18 levels, from dials to writing the whole equation.</p>
+        <span class="play">Play ↗</span>
+      </a>
+      <a class="card" href="games/percent-sale.html" target="_blank" rel="noopener">
+        <span class="topic">Percent of a number</span>
+        <h3>Percent Sale</h3>
+        <p>Find discounts, tips and tax. Short lesson, 3 levels, and a receipt with a code to show your teacher.</p>
+        <span class="play">Play ↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="geometry" aria-labelledby="h-geo">
+    <div class="sec-head"><h2 id="h-geo">Geometry</h2><span class="count">1 game</span></div>
+    <div class="grid">
+      <a class="card" href="games/angles-in-a-transversal.html" target="_blank" rel="noopener">
+        <span class="topic">Parallel lines &amp; transversals</span>
+        <h3>Angles in a Transversal</h3>
+        <p>Learn the angle pairs, find missing angles, then solve for x.</p>
+        <span class="play">Play ↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="algebra-2" aria-labelledby="h-alg2">
+    <div class="sec-head"><h2 id="h-alg2">Algebra 2</h2><span class="count">1 game</span></div>
+    <div class="grid">
+      <a class="card" href="games/multiplier-blast.html" target="_blank" rel="noopener">
+        <span class="topic">Growth &amp; decay multipliers</span>
+        <h3>Multiplier Blast</h3>
+        <p>Turn percent increases and decreases into multipliers, then pop the right bubble before it drops.</p>
+        <span class="play">Play ↗</span>
+      </a>
+    </div>
+  </section>
+
+  <section id="more" aria-labelledby="h-more">
+    <div class="sec-head"><h2 id="h-more">More practice</h2><span class="count">1 game</span></div>
+    <div class="grid">
+      <a class="card" href="games/bubble-pop-math.html" target="_blank" rel="noopener">
+        <span class="topic">Adding &amp; subtracting</span>
+        <h3>Bubble Pop Math</h3>
+        <p>Pop the bubble with the right answer. Dot pictures and read-aloud help.</p>
+        <span class="play">Play ↗</span>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Mr. Mirk · Math games for Algebra 1, Geometry and Algebra 2</div>
+</footer>
+</body>
+</html>
