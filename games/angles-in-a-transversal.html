@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Angles in a Transversal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF2F8; --surface:#FFFFFF; --ink:#1B2540; --muted:#55607B; --rule:#D3DAE6;
+  --par:#2D5BBF; --onpar:#FFFFFF; --trans:#1B2540;
+  --hA:#E09400; --hAfill:rgba(242,165,22,.5); --hAsoft:#FFF3D9;
+  --hB:#0F8F80; --hBfill:rgba(18,160,143,.4); --hBsoft:#DDF3EF;
+  --band:rgba(45,91,191,.09);
+  --ok:#1D7F45; --okbg:#E4F3EA; --bad:#B8322A; --badbg:#FBE8E6; --focus:#2D5BBF;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10162A; --surface:#19213A; --ink:#E7ECF6; --muted:#A4AFC8; --rule:#2F3A57;
+    --par:#82A6F2; --onpar:#0F1626; --trans:#E7ECF6;
+    --hA:#F5B53A; --hAfill:rgba(245,181,58,.42); --hAsoft:#3A2F15;
+    --hB:#3CC9B6; --hBfill:rgba(60,201,182,.35); --hBsoft:#15362F;
+    --band:rgba(130,166,242,.12);
+    --ok:#5CCB8B; --okbg:#173326; --bad:#F2867C; --badbg:#3A1E1C; --focus:#82A6F2;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10162A; --surface:#19213A; --ink:#E7ECF6; --muted:#A4AFC8; --rule:#2F3A57;
+  --par:#82A6F2; --onpar:#0F1626; --trans:#E7ECF6;
+  --hA:#F5B53A; --hAfill:rgba(245,181,58,.42); --hAsoft:#3A2F15;
+  --hB:#3CC9B6; --hBfill:rgba(60,201,182,.35); --hBsoft:#15362F;
+  --band:rgba(130,166,242,.12);
+  --ok:#5CCB8B; --okbg:#173326; --bad:#F2867C; --badbg:#3A1E1C; --focus:#82A6F2;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:18px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:20px 18px 56px}
+header h1{font-size:clamp(28px,4.4vw,42px);line-height:1.15;font-weight:700;letter-spacing:-.015em;margin:6px 0 6px}
+header p{margin:0;color:var(--muted);max-width:60ch}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 22px}
+.step{display:flex;align-items:center;gap:10px;font:inherit;font-size:16px;font-weight:500;color:var(--ink);background:var(--surface);border:2px solid var(--rule);border-radius:999px;padding:6px 16px 6px 6px;cursor:pointer;min-height:44px}
+.step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--rule);font-weight:600;font-size:15px}
+.step .sc{color:var(--muted);font-size:14px}
+.step[aria-current="step"]{border-color:var(--par)}
+.step[aria-current="step"] .n{background:var(--par);color:var(--onpar)}
+main{display:grid;gap:22px}
+@media (min-width:860px){
+  main{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start}
+  .fig{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+}
+.fig{background:var(--surface);border:2px solid var(--rule);border-radius:22px;padding:6px}
+.fig svg{display:block;width:100%;height:auto}
+.panel{min-width:0}
+.panel h2{font-size:24px;line-height:1.3;margin:0 0 10px;font-weight:600}
+.panel p{margin:0 0 12px;max-width:62ch}
+.prompt{font-size:24px!important}
+.meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:15px;margin-bottom:8px!important}
+.progress{height:8px;background:var(--rule);border-radius:99px;overflow:hidden;margin-bottom:18px}
+.progress div{height:100%;background:var(--par);transition:width .3s ease}
+.opts{display:grid;gap:10px;margin:16px 0}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:2px solid var(--rule);border-radius:14px;padding:12px 16px;min-height:58px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--par)}
+.opt .key{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font-weight:600;font-size:15px}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .key{background:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .key{background:var(--bad);color:var(--surface)}
+.opt.dim{opacity:.55}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.link{font:inherit;font-size:16px;color:var(--par);background:none;border:none;padding:4px 0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.hint{background:var(--hAsoft);border-radius:12px;padding:12px 14px;margin-top:8px!important}
+.fb{border-radius:14px;padding:14px 18px;border-left:6px solid}
+.fb.ok{background:var(--okbg);border-color:var(--ok)}
+.fb.no{background:var(--badbg);border-color:var(--bad)}
+.fb h3{margin:0 0 8px;font-size:19px;font-weight:600}
+.fb p:last-child{margin-bottom:0}
+.why{font-weight:500}
+ol.work{margin:6px 0 0;padding-left:24px}
+ol.work li{margin-bottom:8px}
+.eq{font-weight:600;white-space:nowrap}
+.btn{font:inherit;font-weight:600;font-size:17px;color:var(--onpar);background:var(--par);border:2px solid var(--par);border-radius:12px;padding:10px 20px;min-height:48px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--par)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:8px 14px;cursor:pointer;min-height:44px}
+.chip[aria-pressed="true"]{border-color:var(--hA);background:var(--hAsoft)}
+.card{background:var(--surface);border:2px solid var(--rule);border-radius:16px;padding:16px 18px;margin-top:12px}
+.card h3{margin:0 0 6px;font-size:20px;font-weight:600}
+.tag{display:inline-block;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:600}
+.tag.eq{background:var(--okbg);color:var(--ok)}
+.tag.sup{background:var(--hBsoft);color:var(--hB)}
+input[type=range]{width:100%;accent-color:var(--par);height:36px}
+.sizes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 4px}
+.sz{border-radius:14px;padding:10px 14px;border:2px solid}
+.sz span{display:block;font-size:15px;color:var(--muted)}
+.sz b{font-size:30px;font-weight:700}
+.sz.A{border-color:var(--hA);background:var(--hAsoft)}
+.sz.B{border-color:var(--hB);background:var(--hBsoft)}
+.rules{margin:8px 0 0;padding-left:22px}
+.rules li{margin-bottom:4px}
+.big{font-size:52px;font-weight:700;line-height:1.1;margin:4px 0 8px!important}
+.results{display:grid;gap:8px;margin:12px 0}
+.results div{display:flex;justify-content:space-between;background:var(--surface);border:2px solid var(--rule);border-radius:12px;padding:10px 14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.par{stroke:var(--par);stroke-width:4;stroke-linecap:round}
+.chev{fill:none;stroke:var(--par);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.trans{stroke:var(--trans);stroke-width:4;stroke-linecap:round}
+.dot{fill:var(--trans)}
+.band{fill:var(--band)}
+.lname{font-size:21px;font-weight:600;font-style:italic;fill:var(--par)}
+.tname{fill:var(--trans)}
+.num{font-size:14px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.lab{font-size:17px;font-weight:600;fill:var(--ink);text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
+.wA{fill:var(--hAfill);stroke:var(--hA);stroke-width:2}
+.wB{fill:var(--hBfill);stroke:var(--hB);stroke-width:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Angles in a transversal</h1>
+    <p>Learn the angle pairs, find missing angles, then solve for <i>x</i>.</p>
+  </header>
+  <nav class="steps" id="steps" aria-label="Parts"></nav>
+  <main>
+    <div class="fig" id="fig"></div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const r1=v=>Math.round(v*10)/10;
+const num=n=>n<0?'−'+(-n):''+n;
+
+const YM=120, YN=250;
+const rad=d=>d*Math.PI/180;
+const POS={1:[1,1,1],2:[1,0,1],3:[1,1,0],4:[1,0,0],5:[0,1,1],6:[0,0,1],7:[0,1,0],8:[0,0,0]};
+const isInterior=n=>POS[n][0]?!POS[n][2]:!!POS[n][2];
+const SMALL=new Set([2,3,6,7]);
+const measure=(n,th)=>SMALL.has(n)?th:180-th;
+function relation(a,b){
+  const A=POS[a],B=POS[b];let name=null;
+  if(A[0]===B[0]) name=(A[1]!==B[1]&&A[2]!==B[2])?'vertical':'linear';
+  else if(A[1]===B[1]&&A[2]===B[2]) name='corresponding';
+  else if(isInterior(a)&&isInterior(b)) name=A[1]!==B[1]?'altInt':'ssInt';
+  else if(!isInterior(a)&&!isInterior(b)) name=A[1]!==B[1]?'altExt':'ssExt';
+  return name;
+}
+const TYPES={
+  corresponding:{label:'Corresponding angles',lower:'corresponding angles',equal:true,rule:'Corresponding angles are equal',tip:'They sit in the same spot at each intersection. Slide the top intersection down onto the bottom one and they land on each other.'},
+  altInt:{label:'Alternate interior angles',lower:'alternate interior angles',equal:true,rule:'Alternate interior angles are equal',tip:'They are between the parallel lines, on opposite sides of the transversal. Trace them and you get a Z shape.'},
+  altExt:{label:'Alternate exterior angles',lower:'alternate exterior angles',equal:true,rule:'Alternate exterior angles are equal',tip:'They are outside the parallel lines, on opposite sides of the transversal.'},
+  ssInt:{label:'Same-side interior angles',lower:'same-side interior angles',equal:false,rule:'Same-side interior angles add up to 180°',tip:'They are between the parallel lines, on the same side of the transversal. Trace them and you get a C shape. Also called consecutive interior angles.'},
+  ssExt:{label:'Same-side exterior angles',lower:'same-side exterior angles',equal:false,rule:'Same-side exterior angles add up to 180°',tip:'They are outside the parallel lines, on the same side of the transversal.'},
+  vertical:{label:'Vertical angles',lower:'vertical angles',equal:true,rule:'Vertical angles are equal',tip:'They are across from each other at the same intersection, like the opposite sides of an X.'},
+  linear:{label:'Linear pair',lower:'a linear pair',equal:false,rule:'A linear pair adds up to 180°',tip:'They are next to each other at the same intersection. Together they make a straight line.'}
+};
+const ORDER=['corresponding','altInt','altExt','ssInt','ssExt','vertical','linear'];
+const EX={};ORDER.forEach(k=>EX[k]=[]);
+for(let a=1;a<=8;a++)for(let b=a+1;b<=8;b++){const r=relation(a,b);if(r)EX[r].push([a,b]);}
+
+function center(n,th){const k=(YN-YM)/2*Math.cos(rad(th))/Math.sin(rad(th));return n<=4?[240+k,YM]:[240-k,YN];}
+function pt(c,deg,r){const a=rad(deg);return [c[0]+r*Math.cos(a),c[1]-r*Math.sin(a)];}
+function span(n,th){const k=((n-1)%4)+1;return k===1?[th,180]:k===2?[0,th]:k===3?[180,180+th]:[180+th,360];}
+const F=v=>v.toFixed(1);
+function wedge(n,th,cls){
+  const [a0,a1]=span(n,th),c=center(n,th),r=40,p0=pt(c,a0,r),p1=pt(c,a1,r);
+  return `<path class="w${cls}" d="M${F(c[0])} ${F(c[1])} L${F(p0[0])} ${F(p0[1])} A${r} ${r} 0 0 0 ${F(p1[0])} ${F(p1[1])} Z"/>`;
+}
+function diagram(o){
+  const th=o.theta,T=center(1,th),B=center(5,th),s=Math.sin(rad(th));
+  const e1=pt(T,th,(YM-16)/s),e2=pt(B,th+180,(344-YN)/s);
+  let h=`<svg viewBox="0 0 480 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Parallel lines m and n cut by transversal t, making angles 1 to 8">`;
+  if(o.band) h+=`<rect class="band" x="0" y="${YM}" width="480" height="${YN-YM}"/>`;
+  for(const [n,c] of Object.entries(o.fills||{})) h+=wedge(+n,th,c);
+  for(const y of [YM,YN]) h+=`<line class="par" x1="18" y1="${y}" x2="462" y2="${y}"/><path class="chev" d="M56 ${y-7} L66 ${y} L56 ${y+7}"/><path class="chev" d="M68 ${y-7} L78 ${y} L68 ${y+7}"/>`;
+  h+=`<text class="lname" x="466" y="${YM-14}" text-anchor="end">m</text><text class="lname" x="466" y="${YN-14}" text-anchor="end">n</text>`;
+  h+=`<line class="trans" x1="${F(e1[0])}" y1="${F(e1[1])}" x2="${F(e2[0])}" y2="${F(e2[1])}"/>`;
+  h+=`<text class="lname tname" x="${F(e1[0]+(th<90?12:-12))}" y="${F(e1[1]+12)}" text-anchor="${th<90?'start':'end'}">t</text>`;
+  h+=`<circle class="dot" cx="${F(T[0])}" cy="${F(T[1])}" r="4"/><circle class="dot" cx="${F(B[0])}" cy="${F(B[1])}" r="4"/>`;
+  for(let n=1;n<=8;n++){const [a0,a1]=span(n,th),p=pt(center(n,th),(a0+a1)/2,24);h+=`<text class="num" x="${F(p[0])}" y="${F(p[1])}">${n}</text>`;}
+  for(const [n,t] of Object.entries(o.labels||{})){const [a0,a1]=span(+n,th),p=pt(center(+n,th),(a0+a1)/2,68);h+=`<text class="lab" x="${F(p[0])}" y="${F(p[1])}">${t}</text>`;}
+  return h+'</svg>';
+}
+const setDiagram=o=>{$('#fig').innerHTML=diagram(o);};
+function randTheta(lo,hi,step){let t;do{t=lo+step*rand(0,Math.floor((hi-lo)/step));}while(t>=80&&t<=100);return t;}
+
+function f(e){if(e.c===0)return num(e.d);let s=(e.c===1?'':e.c)+'x';if(e.d>0)s+=' + '+e.d;else if(e.d<0)s+=' − '+(-e.d);return s;}
+const lab=e=>e.c===0?num(e.d)+'°':'('+f(e)+')°';
+const paren=e=>e.c===0?num(e.d):'('+f(e)+')';
+const val=(e,x)=>e.c*x+e.d;
+function plug(e,x){if(e.c===0)return num(e.d)+'°';const t=e.c===1?''+x:`${e.c}(${x})`;return `${t}${e.d>0?' + '+e.d:e.d<0?' − '+(-e.d):''} = ${val(e,x)}°`;}
+function algSteps(a,b,e1,e2,name,x){
+  const T=TYPES[name],st=[];
+  st.push(`Name the pair: ∠${a} and ∠${b} are <strong>${T.lower}</strong>, so they ${T.equal?'are equal':'add up to 180°'}.`);
+  if(T.equal){
+    st.push(`Write the equation: <span class="eq">${f(e1)} = ${f(e2)}</span>`);
+    let L=e1,R=e2;if(L.c<R.c){const t=L;L=R;R=t;}
+    if(R.c>0){const sub=R.c;L={c:L.c-sub,d:L.d};R={c:0,d:R.d};st.push(`Subtract ${f({c:sub,d:0})} from both sides: <span class="eq">${f(L)} = ${num(R.d)}</span>`);}
+    if(L.d!==0){const rhs=R.d-L.d;st.push(`${L.d>0?`Subtract ${L.d} from`:`Add ${-L.d} to`} both sides: <span class="eq">${f({c:L.c,d:0})} = ${num(rhs)}</span>`);L={c:L.c,d:0};}
+    if(L.c!==1) st.push(`Divide both sides by ${L.c}: <span class="eq">x = ${x}</span>`);
+    st.push(`Check with x = ${x}: m∠${a} = ${plug(e1,x)} and m∠${b} = ${plug(e2,x)}. They match. ✓`);
+  }else{
+    st.push(`Write the equation: <span class="eq">${paren(e1)} + ${paren(e2)} = 180</span>`);
+    const C=e1.c+e2.c,D=e1.d+e2.d;
+    st.push(`Combine like terms: <span class="eq">${f({c:C,d:D})} = 180</span>`);
+    if(D!==0) st.push(`${D>0?`Subtract ${D} from`:`Add ${-D} to`} both sides: <span class="eq">${f({c:C,d:0})} = ${180-D}</span>`);
+    if(C!==1) st.push(`Divide both sides by ${C}: <span class="eq">x = ${x}</span>`);
+    st.push(`Check with x = ${x}: m∠${a} = ${plug(e1,x)} and m∠${b} = ${plug(e2,x)}. ${val(e1,x)}° + ${val(e2,x)}° = 180°. ✓`);
+  }
+  return `<ol class="work">${st.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+}
+
+const mkOpts=(a,w)=>shuffle([{t:a,c:true},...w.map(t=>({t,c:false}))]);
+const CONCEPTS=[
+  {prompt:'Line <i>t</i> crosses lines <i>m</i> and <i>n</i>. What is line <i>t</i> called?',a:'A transversal',w:['A parallel line','A perpendicular bisector','A ray'],explain:'<p>A <strong>transversal</strong> is a line that crosses two or more other lines.</p>'},
+  {prompt:'The arrow marks on lines <i>m</i> and <i>n</i> tell you the lines are…',a:'Parallel',w:['Perpendicular','Congruent','Intersecting'],explain:'<p>Matching arrow marks mean the lines are <strong>parallel</strong>. Parallel lines never meet.</p>'},
+  {prompt:'Angles in the shaded part, between the parallel lines, are called…',band:true,a:'Interior angles',w:['Exterior angles','Vertical angles','Linear pairs'],explain:'<p><strong>Interior</strong> means inside, between the parallel lines. Here that’s ∠3, ∠4, ∠5 and ∠6.</p>'},
+  {prompt:'Which list shows all four exterior angles?',a:'∠1, ∠2, ∠7, ∠8',w:['∠3, ∠4, ∠5, ∠6','∠1, ∠3, ∠5, ∠7','∠2, ∠4, ∠6, ∠8'],explain:'<p><strong>Exterior</strong> means outside the parallel lines: above line <i>m</i> or below line <i>n</i>.</p>'},
+  {prompt:'In a name like “alternate interior,” the word <em>alternate</em> means the angles are…',a:'On opposite sides of the transversal',w:['On the same side of the transversal','Between the parallel lines','At the same intersection'],explain:'<p><strong>Alternate</strong> means they switch sides: one is left of line <i>t</i> and the other is right of it.</p>'},
+  {prompt:'Congruent angles…',a:'Have the same measure',w:['Add up to 180°','Add up to 90°','Are always next to each other'],explain:'<p><strong>Congruent</strong> means equal: the same number of degrees.</p>'},
+  {prompt:'Supplementary angles…',a:'Add up to 180°',w:['Have the same measure','Add up to 90°','Add up to 360°'],explain:'<p><strong>Supplementary</strong> angles add up to 180°, the size of a straight line.</p>'},
+  {prompt:'When the lines are parallel, which pair adds up to 180° instead of being equal?',a:'Same-side interior angles',w:['Corresponding angles','Alternate interior angles','Vertical angles'],explain:'<p><strong>Same-side interior</strong> angles add up to 180°. Corresponding, alternate interior and vertical angles are all equal.</p>'}
+];
+function genVocab(){
+  const th=pick([58,62,66,114,118,122]);
+  const cq=c=>({prompt:c.prompt,d:{theta:th,band:!!c.band},options:mkOpts(c.a,c.w),explain:c.explain});
+  const cons=[cq(CONCEPTS[0]),cq(CONCEPTS[1]),...shuffle(CONCEPTS.slice(2)).slice(0,2).map(cq)];
+  const tag=T=>`<p><span class="tag ${T.equal?'eq':'sup'}">${T.equal?'Equal':'Add up to 180°'}</span></p>`;
+  const nameQs=shuffle(ORDER).slice(0,4).map(name=>{
+    const [a,b]=pick(EX[name]),T=TYPES[name];
+    return {prompt:`What do we call ∠${a} and ∠${b}?`,d:{theta:th,fills:{[a]:'A',[b]:'A'}},
+      options:mkOpts(T.label,shuffle(ORDER.filter(k=>k!==name)).slice(0,3).map(k=>TYPES[k].label)),
+      hint:'Ask yourself three things. Same intersection or different ones? Between the parallel lines or outside? Same side of line <i>t</i> or opposite sides?',
+      explain:`<p>∠${a} and ∠${b} are ${T.lower}. ${T.tip}</p>${tag(T)}`};
+  });
+  const partnerQs=shuffle(['corresponding','altInt','altExt','ssInt']).slice(0,2).map(name=>{
+    const [a,b]=shuffle(pick(EX[name])),T=TYPES[name];
+    const wrong=shuffle([1,2,3,4,5,6,7,8].filter(n=>n!==a&&n!==b)).slice(0,3);
+    const opts=mkOpts(`∠${b}`,wrong.map(n=>`∠${n}`)).sort((x,y)=>x.t.localeCompare(y.t));
+    return {prompt:name==='corresponding'?`Which angle corresponds to ∠${a}?`:`Which angle forms ${T.lower} with ∠${a}?`,
+      d:{theta:th,fills:{[a]:'A'}},dAfter:{theta:th,fills:{[a]:'A',[b]:'B'}},options:opts,
+      hint:`Remember: ${T.tip.charAt(0).toLowerCase()+T.tip.slice(1)}`,
+      explain:`<p>∠${a} and ∠${b} are ${T.lower}. ${T.tip}</p>`};
+  });
+  return [cons[0],cons[1],nameQs[0],nameQs[1],partnerQs[0],cons[2],nameQs[2],partnerQs[1],nameQs[3],cons[3]];
+}
+
+function genFind(){
+  const size=m=>m<90?'small (acute)':'big (obtuse)';
+  return shuffle(['corresponding','altInt','altExt','ssInt','ssExt','vertical','linear','altInt']).map(name=>{
+    const th=randTheta(35,145,5),[g,k]=shuffle(pick(EX[name])),v=measure(g,th),ans=measure(k,th),T=TYPES[name];
+    const cands=[
+      {v:180-ans,why:T.equal?'These angles are equal, so you don’t subtract from 180.':'These angles add up to 180°, so the answer isn’t the same as the angle you were given.'},
+      {v:Math.abs(90-v),why:'That uses 90°. In this picture, angle pairs are either equal or add up to 180°.'},
+      {v:360-v,why:'That subtracts from 360°. These angle pairs are either equal or add up to 180°.'},
+      {v:ans+10},{v:ans-10}];
+    const seen=new Set([ans]),w=[];
+    for(const c of cands){if(c.v>0&&!seen.has(c.v)&&w.length<3){seen.add(c.v);w.push(c);}}
+    const options=[{n:ans,c:true},...w.map(c=>({n:c.v,c:false,why:c.why}))].sort((a,b)=>a.n-b.n).map(o=>({t:o.n+'°',c:o.c,why:o.why}));
+    return {prompt:`m∠${g} = ${v}°. Find m∠${k}.`,
+      d:{theta:th,fills:{[g]:'A',[k]:'B'},labels:{[g]:v+'°',[k]:'?'}},
+      dAfter:{theta:th,fills:{[g]:'A',[k]:'B'},labels:{[g]:v+'°',[k]:ans+'°'}},
+      options,
+      hint:`∠${g} looks ${size(v)}. Does ∠${k} look the same size or a different size? Same size: equal. Different sizes: they add up to 180°.`,
+      explain:`<ol class="work"><li>Name the pair: ∠${g} and ∠${k} are <strong>${T.lower}</strong>.</li><li>${T.equal?`${T.rule}, so m∠${k} = ${v}°.`:`${T.rule}, so m∠${k} = 180° − ${v}° = ${ans}°.`}</li><li>Check the picture: ∠${k} looks ${size(ans)}, and ${ans}° is ${ans<90?'less':'more'} than 90°. ✓</li></ol>`};
+  });
+}
+
+function makeAlg(name,oneNum){
+  const T=TYPES[name];
+  for(let tries=0;tries<2000;tries++){
+    const th=randTheta(38,142,1),[a,b]=shuffle(pick(EX[name])),v1=measure(a,th),v2=measure(b,th),x=rand(5,30);
+    const c2=rand(2,6),d2=v2-c2*x;if(d2===0||d2<-40||d2>100)continue;
+    let e1;
+    if(oneNum)e1={c:0,d:v1};
+    else{const c1=rand(1,6);if(c1===c2)continue;const d1=v1-c1*x;if(d1===0||d1<-40||d1>100)continue;e1={c:c1,d:d1};}
+    const e2={c:c2,d:d2};
+    const wrongRel=T.equal?(180-e1.d-e2.d)/(e1.c+e2.c):(e1.c!==e2.c?(e2.d-e1.d)/(e1.c-e2.c):NaN);
+    const signErr=T.equal?(e1.c===0?(e1.d+e2.d)/e2.c:-x):(180+e1.d+e2.d)/(e1.c+e2.c);
+    const cands=[
+      {v:wrongRel,why:T.equal?'That answer comes from adding to 180°, but these angles are equal.':'That answer comes from setting the angles equal, but these angles add up to 180°.'},
+      {v:v2,why:'That’s the angle measure. The question asks for x.'},
+      {v:signErr,why:'Check your signs when you move a number to the other side of the equals sign.'},
+      {v:x+5},{v:x-4},{v:2*x}];
+    const seen=new Set([x]),w=[];
+    for(const c of cands){const r=r1(c.v);if(isFinite(r)&&r!==0&&!seen.has(r)&&w.length<3){seen.add(r);w.push({v:r,why:c.why});}}
+    const options=[{n:x,c:true},...w.map(c=>({n:c.v,c:false,why:c.why}))].sort((p,q)=>p.n-q.n).map(o=>({t:'x = '+num(o.n),c:o.c,why:o.why}));
+    return {prompt:`m∠${a} = ${lab(e1)} and m∠${b} = ${lab(e2)}. Solve for x.`,
+      d:{theta:th,fills:{[a]:'A',[b]:'B'},labels:{[a]:lab(e1),[b]:lab(e2)}},
+      options,
+      hint:`Start by naming the pair: ∠${a} and ∠${b} are ${T.lower}. Are those equal, or do they add up to 180°?`,
+      explain:algSteps(a,b,e1,e2,name,x)};
+  }
+}
+function genAlg(){
+  const names=shuffle(['corresponding','altInt','altExt','ssInt','corresponding','altInt','ssInt','linear']);
+  return names.map((n,i)=>makeAlg(n,i<3));
+}
+
+function learnVocab(){
+  let sel='corresponding',ex=0;const th=62;
+  const panel=$('#panel');
+  panel.innerHTML=`<h2>Part 1: Vocabulary</h2>
+    <p>Line <i>t</i> is a <strong>transversal</strong>. It crosses two parallel lines, <i>m</i> and <i>n</i>, and makes 8 angles. Every pair of angles has a name.</p>
+    <p>Tap a name to see that pair on the picture.</p>
+    <div class="chips">${[...ORDER,'inout'].map(k=>`<button class="chip" data-k="${k}" aria-pressed="false">${k==='inout'?'Interior vs. exterior':TYPES[k].label}</button>`).join('')}</div>
+    <div class="card" id="lcard"></div>
+    <div class="row"><button class="btn" id="go">Start practice (10 questions)</button></div>`;
+  const show=()=>{
+    let d={theta:th},card;
+    if(sel==='inout'){
+      d.band=true;d.fills={3:'B',4:'B',5:'B',6:'B',1:'A',2:'A',7:'A',8:'A'};
+      card=`<h3>Interior and exterior</h3><p><strong>Interior</strong> angles are between the parallel lines (the shaded strip): ∠3, ∠4, ∠5 and ∠6.</p><p><strong>Exterior</strong> angles are outside them: ∠1, ∠2, ∠7 and ∠8.</p>`;
+    }else{
+      const T=TYPES[sel],list=EX[sel],[a,b]=list[ex%list.length];
+      d.fills={[a]:'A',[b]:'A'};
+      card=`<h3>${T.label}</h3><p>Example: ∠${a} and ∠${b}</p><p>${T.tip}</p><p><span class="tag ${T.equal?'eq':'sup'}">${T.equal?'Equal (congruent)':'Add up to 180° (supplementary)'}</span></p>${list.length>1?'<button class="btn ghost" id="another">Show another example</button>':''}`;
+    }
+    setDiagram(d);$('#lcard').innerHTML=card;
+    document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.k===sel));
+    const an=$('#another');if(an)an.onclick=()=>{ex++;show();};
+  };
+  document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{sel=c.dataset.k;ex=0;show();});
+  $('#go').onclick=startPractice;show();
+}
+function learnFind(){
+  $('#panel').innerHTML=`<h2>Part 2: Find a missing angle</h2>
+    <p>Drag the slider to tilt the transversal and watch all 8 angles change.</p>
+    <input type="range" id="sl" min="35" max="145" value="65" aria-label="Tilt of the transversal">
+    <div class="sizes"><div class="sz A"><span>Small angles</span><b id="sm"></b></div><div class="sz B"><span>Big angles</span><b id="bg"></b></div></div>
+    <div class="card"><p>This picture only ever has two sizes of angle. That gives you three rules:</p>
+    <ul class="rules"><li>Small and small: equal.</li><li>Big and big: equal.</li><li>Small and big: they add up to 180°.</li></ul>
+    <p style="margin-top:10px">To find a missing angle, ask: is it the same size as the one I know? If yes, copy the number. If no, subtract from 180.</p></div>
+    <div class="row"><button class="btn" id="go">Start practice (8 questions)</button></div>`;
+  const upd=()=>{
+    const th=+$('#sl').value,fills={},labels={};
+    for(let n=1;n<=8;n++){const m=measure(n,th);fills[n]=m<=90?'A':'B';labels[n]=m+'°';}
+    setDiagram({theta:th,fills,labels});
+    const s=Math.min(th,180-th);$('#sm').textContent=s+'°';$('#bg').textContent=(180-s)+'°';
+  };
+  $('#sl').oninput=upd;$('#go').onclick=startPractice;upd();
+}
+function learnAlg(){
+  const EXS=[
+    {title:'Example 1: equal pair',th:60,a:3,b:6,e1:{c:2,d:10},e2:{c:3,d:-15},name:'altInt',x:25},
+    {title:'Example 2: pair that adds to 180°',th:100,a:4,b:6,e1:{c:1,d:40},e2:{c:2,d:20},name:'ssInt',x:40}
+  ];
+  let k=0;
+  $('#panel').innerHTML=`<h2>Part 3: Solve for <i>x</i></h2>
+    <p>Same thinking as Part 2, but now the angles are written with <i>x</i>. Name the pair, then write an equation.</p>
+    <div class="tabs">${EXS.map((e,i)=>`<button class="chip" data-i="${i}">${e.title}</button>`).join('')}</div>
+    <div class="card" id="wk"></div>
+    <p style="margin-top:12px">Equal pair: set the two expressions equal. Pair that adds to 180°: add them and set the sum equal to 180.</p>
+    <div class="row"><button class="btn" id="go">Start practice (8 questions)</button></div>`;
+  const show=()=>{
+    const e=EXS[k];
+    setDiagram({theta:e.th,fills:{[e.a]:'A',[e.b]:'B'},labels:{[e.a]:lab(e.e1),[e.b]:lab(e.e2)}});
+    $('#wk').innerHTML=`<h3>m∠${e.a} = ${lab(e.e1)}, m∠${e.b} = ${lab(e.e2)}</h3>${algSteps(e.a,e.b,e.e1,e.e2,e.name,e.x)}`;
+    document.querySelectorAll('.tabs .chip').forEach(c=>c.setAttribute('aria-pressed',+c.dataset.i===k));
+  };
+  document.querySelectorAll('.tabs .chip').forEach(c=>c.onclick=()=>{k=+c.dataset.i;show();});
+  $('#go').onclick=startPractice;show();
+}
+
+const PARTS=['Vocabulary','Find the angle','Solve for x'];
+const LEARN=[learnVocab,learnFind,learnAlg];
+const GEN=[genVocab,genFind,genAlg];
+const PRAISE=['Correct!','Yes, that’s it.','Nice work.','Exactly right.'];
+const state={part:0,view:'learn',qs:[],i:0,correct:0,answered:false,scores:[null,null,null]};
+
+function renderSteps(){
+  $('#steps').innerHTML=PARTS.map((p,k)=>{const s=state.scores[k];return `<button class="step" data-p="${k}" ${k===state.part?'aria-current="step"':''}><span class="n">${k+1}</span>${p}${s?` <span class="sc">${s.c}/${s.n}</span>`:''}</button>`;}).join('');
+  document.querySelectorAll('.step').forEach(b=>b.onclick=()=>startPart(+b.dataset.p));
+}
+function scrollUpOnPhone(){if(window.innerWidth<860)window.scrollTo({top:0});}
+function startPart(p){state.part=p;state.view='learn';renderSteps();LEARN[p]();scrollUpOnPhone();}
+function startPractice(){state.qs=GEN[state.part]();state.i=0;state.correct=0;state.view='quiz';renderQ();scrollUpOnPhone();}
+function renderQ(){
+  const q=state.qs[state.i],n=state.qs.length;state.answered=false;setDiagram(q.d);
+  $('#panel').innerHTML=`<p class="meta"><span>Part ${state.part+1}, question ${state.i+1} of ${n}</span><span>${state.correct} correct so far</span></p>
+    <div class="progress" aria-hidden="true"><div style="width:${state.i/n*100}%"></div></div>
+    <h2 class="prompt">${q.prompt}</h2>
+    ${q.hint?`<button class="link" id="hb" aria-expanded="false">Show a hint</button><p class="hint" id="hint" hidden>${q.hint}</p>`:''}
+    <div class="opts" role="group" aria-label="Answer choices">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="key">${'ABCD'[k]}</span><span>${o.t}</span></button>`).join('')}</div>
+    <div id="fb"></div>`;
+  const hb=$('#hb');if(hb)hb.onclick=()=>{const h=$('#hint');h.hidden=!h.hidden;hb.setAttribute('aria-expanded',!h.hidden);hb.textContent=h.hidden?'Show a hint':'Hide the hint';};
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+}
+function choose(k){
+  if(state.answered)return;state.answered=true;
+  const q=state.qs[state.i],o=q.options[k],ok=o.c;if(ok)state.correct++;
+  document.querySelectorAll('.opt').forEach((b,j)=>{b.disabled=true;if(q.options[j].c)b.classList.add('right');else if(j===k)b.classList.add('wrong');else b.classList.add('dim');});
+  if(q.dAfter)setDiagram(q.dAfter);
+  const hb=$('#hb');if(hb)hb.remove();
+  const right=q.options.find(x=>x.c).t,last=state.i===state.qs.length-1;
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?pick(PRAISE):`Not quite. The answer is ${right}.`}</h3>${!ok&&o.why?`<p class="why">${o.why}</p>`:''}${q.explain}</div>
+    <div class="row"><button class="btn" id="nx">${last?'See my score':'Next question'}</button></div>`;
+  const nx=$('#nx');nx.onclick=()=>{if(last)renderSummary();else{state.i++;renderQ();}};nx.focus();
+}
+function renderSummary(){
+  const p=state.part,n=state.qs.length,c=state.correct;state.scores[p]={c,n};state.view='done';renderSteps();
+  const pct=c/n,msg=pct>=.8?'Strong work. You’re ready for the next part.':pct>=.5?'Good start. Try a new set to lock it in.':'Go back through the lesson, then try a new set.';
+  $('#panel').innerHTML=`<h2>Part ${p+1} done</h2><p class="big">${c} of ${n}</p><p>${msg}</p>
+    <div class="row">${p<2?`<button class="btn" id="nextp">Go to Part ${p+2}: ${PARTS[p+1]}</button>`:'<button class="btn" id="nextp">See all results</button>'}
+    <button class="btn ghost" id="again">Try a new set</button><button class="btn ghost" id="rev">Review the lesson</button></div>`;
+  $('#nextp').onclick=()=>p<2?startPart(p+1):renderFinal();
+  $('#again').onclick=startPractice;$('#rev').onclick=()=>startPart(p);
+}
+function renderFinal(){
+  $('#panel').innerHTML=`<h2>All results</h2><div class="results">${PARTS.map((p,k)=>{const s=state.scores[k];return `<div><span>Part ${k+1}: ${p}</span><strong>${s?`${s.c} of ${s.n}`:'Not done yet'}</strong></div>`;}).join('')}</div>
+    <div class="row"><button class="btn" id="restart">Start over</button></div>`;
+  $('#restart').onclick=()=>{state.scores=[null,null,null];startPart(0);};
+}
+document.addEventListener('keydown',e=>{
+  if(state.view!=='quiz'||state.answered||e.metaKey||e.ctrlKey||e.altKey)return;
+  const m={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3}[e.key.toLowerCase()];
+  if(m!==undefined&&m<state.qs[state.i].options.length)choose(m);
+});
+startPart(0);
+</script>
+</body>
+</html>
