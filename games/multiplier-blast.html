@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multiplier Blast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#EAF2F8; --grid:#D3E1ED; --line:#C2D4E4; --ink:#172A45; --muted:#56708F;
+  --panel:#FFFFFF; --good:#0F7F55; --bad:#BF3A34; --accent:#2F6FE0;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0F1B2D; --grid:#1A2A41; --line:#263A57; --ink:#E6EEF8; --muted:#93A8C4;
+    --panel:#16243A; --good:#3CCB8E; --bad:#FF7A6E; --accent:#6EA2FF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0F1B2D; --grid:#1A2A41; --line:#263A57; --ink:#E6EEF8; --muted:#93A8C4;
+  --panel:#16243A; --good:#3CCB8E; --bad:#FF7A6E; --accent:#6EA2FF;
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{height:100%;margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Lexend",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+#app{height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto}
+.hud{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-start;justify-content:space-between;padding:14px 18px 4px}
+.q{font-size:clamp(1.6rem,4.4vw,2.8rem);font-weight:800;line-height:1.1;letter-spacing:-.01em}
+.qsub{color:var(--muted);font-size:clamp(.95rem,2vw,1.2rem);margin-top:4px}
+.stats{display:flex;gap:18px;align-items:flex-start}
+.stat{text-align:center;min-width:3.2em}
+.stat b{display:block;font-size:1.45rem;font-weight:700;line-height:1.1}
+.stat span{font-size:.8rem;color:var(--muted)}
+.hearts{font-size:1.35rem;letter-spacing:2px;color:var(--bad);line-height:1.2}
+.hearts .gone{opacity:.2}
+.menuBtn{font:inherit;font-size:.85rem;border:2px solid var(--line);background:var(--panel);color:var(--ink);
+  border-radius:999px;padding:6px 12px;cursor:pointer}
+#feedback{min-height:3em;padding:4px 18px 8px;font-size:clamp(1rem,2.1vw,1.2rem);line-height:1.35;font-weight:600}
+#feedback.good{color:var(--good)}
+#feedback.bad{color:var(--bad)}
+.stage{flex:1;position:relative;min-height:320px;margin:0 12px 12px;border-radius:20px;overflow:hidden;
+  border:2px solid var(--line);background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px}
+canvas{display:block;touch-action:none;cursor:crosshair;outline:none}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;
+  background:color-mix(in srgb,var(--paper) 86%,transparent);overflow:auto}
+.hidden{display:none}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:24px;padding:26px 26px 22px;max-width:580px;width:100%;margin:auto}
+.card h1{margin:0 0 6px;font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+.card h2{margin:0 0 6px;font-size:1.9rem;font-weight:800}
+.card p{margin:0 0 14px;line-height:1.5;color:var(--muted)}
+.group{margin:16px 0 0}
+.group h3{margin:0 0 8px;font-size:1rem;font-weight:600}
+.choices{display:grid;gap:8px}
+.choices.three{grid-template-columns:repeat(3,1fr)}
+.choice{font:inherit;text-align:left;border:2px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:14px;padding:10px 14px;cursor:pointer}
+.choice small{display:block;color:var(--muted);font-size:.85rem;margin-top:2px}
+.choices.three .choice{text-align:center}
+.choice[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.go{font:inherit;font-weight:700;font-size:1.15rem;margin-top:20px;width:100%;border:0;border-radius:14px;
+  padding:14px;background:var(--accent);color:#fff;cursor:pointer}
+.row{display:flex;gap:10px}
+.row .go{flex:1}
+.go.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.big{font-size:3rem;font-weight:800;line-height:1;margin:6px 0 4px}
+ul.missed{margin:6px 0 0;padding-left:1.2em;line-height:1.6}
+ul.missed li span{color:var(--muted)}
+@media (max-width:520px){.choices.three{grid-template-columns:1fr}.stats{gap:12px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="hud">
+    <div class="prompt">
+      <div id="q" class="q">Multiplier Blast</div>
+      <div id="qsub" class="qsub">Percent increase and decrease</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="qnum">–</b><span>Question</span></div>
+      <div class="stat"><b id="score">0</b><span>Score</span></div>
+      <div class="stat"><b id="streak">0</b><span>Streak</span></div>
+      <div class="stat"><div id="hearts" class="hearts" aria-label="Hearts left"></div><span>Hearts</span></div>
+      <button id="menuBtn" class="menuBtn">Menu</button>
+    </div>
+  </header>
+  <div id="feedback" aria-live="polite"></div>
+  <div class="stage" id="stage">
+    <canvas id="cv" tabindex="0" aria-label="Game area. Use left and right arrows to aim and space to shoot."></canvas>
+
+    <div id="startScreen" class="overlay">
+      <div class="card">
+        <h1>Multiplier Blast</h1>
+        <p>Aim the cannon and pop the bubble with the right answer. Mouse or finger to aim, click or tap to shoot. On a keyboard, use ← → to aim and space to shoot.</p>
+        <div class="group">
+          <h3>What are we practicing?</h3>
+          <div class="choices">
+            <button class="choice" data-level="1">Percent → multiplier<small>Increase by 15% → 1.15</small></button>
+            <button class="choice" data-level="2">Multiplier → percent<small>× 0.85 → 15% decrease</small></button>
+            <button class="choice" data-level="3">Mix it up<small>Word problems, big percents, more or less?</small></button>
+          </div>
+        </div>
+        <div class="group">
+          <h3>Bubble speed</h3>
+          <div class="choices three">
+            <button class="choice" data-speed="still">Stay put</button>
+            <button class="choice" data-speed="slow">Slow drop</button>
+            <button class="choice" data-speed="fast">Fast drop</button>
+          </div>
+        </div>
+        <button class="go" id="startBtn">Start game</button>
+      </div>
+    </div>
+
+    <div id="endScreen" class="overlay hidden">
+      <div class="card">
+        <h2 id="endTitle">Round complete</h2>
+        <div class="big" id="endScore">0</div>
+        <p id="endLine"></p>
+        <div id="missedWrap"></div>
+        <div class="row">
+          <button class="go" id="againBtn">Play again</button>
+          <button class="go alt" id="changeBtn">Change level</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TOTAL = 12, START_HEARTS = 5;
+const SPEEDS = {still:0, slow:1/26, fast:1/13};
+const BUB = [{f:'#3D7EDB',t:'#FFFFFF'},{f:'#F2A93B',t:'#2A1A00'},{f:'#8A5CF6',t:'#FFFFFF'},{f:'#1A8F86',t:'#FFFFFF'},{f:'#D9487A',t:'#FFFFFF'}];
+let W=0, H=0, C={};
+
+function readColors(){
+  const s = getComputedStyle(document.documentElement);
+  ['ink','muted','good','bad','panel','line','accent'].forEach(k => C[k] = s.getPropertyValue('--'+k).trim());
+}
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+
+/* ---------- helpers ---------- */
+const r5 = x => Math.round(x*100000)/100000;
+const fmt = x => String(r5(x));
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const coin = () => Math.random() < .5;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const money = x => '$' + (Number.isInteger(r5(x)) ? r5(x) : r5(x).toFixed(2));
+
+/* ---------- question makers ---------- */
+function pctToMult(p, up, prompt){
+  const d = r5(p/100), m = r5(up ? 1+d : 1-d);
+  const ans = [{label:fmt(m), correct:true}];
+  const add = (v, hint) => { v = r5(v); if (v <= 0) return; const l = fmt(v); if (ans.some(a => a.label === l)) return; ans.push({label:l, correct:false, hint}); };
+  add(d, up ? `${fmt(d)} is only the ${fmt(p)}% that gets added. Keep the original too: 1 + ${fmt(d)}.`
+            : `${fmt(d)} is the part that gets taken away. Shoot what’s left: 1 − ${fmt(d)}.`);
+  add(up ? 1-d : 1+d, up ? `That’s less than 1, so it would shrink the amount. An increase needs a multiplier bigger than 1.`
+                         : `That’s more than 1, so it would grow the amount. A decrease needs a multiplier less than 1.`);
+  if (p < 10) add(up ? 1+p/10 : 1-p/10, `${fmt(p)}% = ${fmt(d)}, not ${fmt(p/10)}. Move the decimal two places left.`);
+  else add(up ? 1+p/1000 : 1-p/1000, `${fmt(p)}% = ${fmt(d)}, not ${fmt(p/1000)}. Move the decimal two places left.`);
+  return {prompt: prompt || `${up?'Increase':'Decrease'} by ${fmt(p)}%`, sub:'Shoot the multiplier', answers:ans, answer:fmt(m),
+          explain:`${up?'Increase':'Decrease'} by ${fmt(p)}%: 1 ${up?'+':'−'} ${fmt(d)} = ${fmt(m)}`};
+}
+function multToPct(p, up){
+  const d = r5(p/100), m = r5(up ? 1+d : 1-d);
+  const dir = up ? 'increase' : 'decrease', opp = up ? 'decrease' : 'increase';
+  const ans = [{label:`${fmt(p)}% ${dir}`, correct:true}];
+  const add = (l, hint) => { if (ans.some(a => a.label === l)) return; ans.push({label:l, correct:false, hint}); };
+  add(`${fmt(p)}% ${opp}`, up ? `${fmt(m)} is bigger than 1, so the amount grows. That’s an increase.`
+                              : `${fmt(m)} is less than 1, so the amount shrinks. That’s a decrease.`);
+  if (up) add(`${fmt(100+p)}% increase`, `${fmt(m)} means you end with ${fmt(100+p)}% of the original. The increase is only the extra part: ${fmt(p)}%.`);
+  else add(`${fmt(100-p)}% decrease`, `${fmt(m)} means ${fmt(100-p)}% is left. The decrease is 100% − ${fmt(100-p)}% = ${fmt(p)}%.`);
+  if (p < 10) add(`${fmt(p*10)}% ${dir}`, `The ${up?'extra':'missing'} part is ${fmt(d)}, which is ${fmt(p)}%, not ${fmt(p*10)}%.`);
+  else add(`${fmt(p/10)}% ${dir}`, `The ${up?'extra':'missing'} part is ${fmt(d)}. Move the decimal two places right: ${fmt(p)}%.`);
+  return {prompt:`× ${fmt(m)}`, sub:'What does this multiplier do?', answers:ans, answer:`${fmt(p)}% ${dir}`,
+          explain:`${fmt(m)} = 1 ${up?'+':'−'} ${fmt(d)}, so it’s a ${fmt(p)}% ${dir}.`};
+}
+function moreLess(){
+  const m = Math.random() < .1 ? 1 : pick([0.97,1.02,0.85,1.15,0.99,1.5,0.6,1.01,2,0.5,1.08,0.92]);
+  const base = pick([40,50,80,120,200]);
+  const right = m > 1 ? 'More' : m < 1 ? 'Less' : 'The same';
+  const hints = {
+    'More': m === 1 ? `× 1 doesn’t change anything.` : `${fmt(m)} is less than 1, so the result is less than $${base}.`,
+    'Less': m === 1 ? `× 1 doesn’t change anything.` : `${fmt(m)} is more than 1, so the result is more than $${base}.`,
+    'The same': `Only × 1 keeps it the same. ${fmt(m)} is ${m>1?'more':'less'} than 1.`
+  };
+  const ans = ['More','Less','The same'].map(l => ({label:l, correct:l===right, hint:hints[l]}));
+  return {prompt:`$${base} × ${fmt(m)}`, sub:`More or less than $${base}?`, answers:ans, answer:right,
+          review:`$${base} × ${fmt(m)}: more or less?`, explain:`$${base} × ${fmt(m)} = ${money(base*m)}`};
+}
+const CONTEXTS = [
+  {up:false, ps:[10,20,25,30,40], t:p=>`A $60 jacket is ${p}% off`},
+  {up:true,  ps:[2,3,4,5,8],      t:p=>`A town grows ${p}% each year`},
+  {up:false, ps:[8,10,12,15,20],  t:p=>`A car loses ${p}% of its value each year`},
+  {up:true,  ps:[3,5,6,10],       t:p=>`Rent goes up ${p}%`},
+  {up:true,  ps:[15,18,20],       t:p=>`Add a ${p}% tip`},
+  {up:true,  ps:[6.625],          t:p=>`Add NJ sales tax (${p}%)`},
+  {up:false, ps:[5,15,25,35],     t:p=>`Sneakers are marked down ${p}%`},
+  {up:true,  ps:[10,25,50],       t:p=>`A plant grows ${p}% taller`}
+];
+function gen(level){
+  if (level === 1) return pctToMult(pick([2,3,5,8,10,12,15,20,25,30,35,40,45,60,75]), coin());
+  if (level === 2) return multToPct(pick([2,3,5,8,10,12,15,20,25,30,35,40,60,75]), coin());
+  const r = Math.random();
+  if (r < .3){ const c = pick(CONTEXTS), p = pick(c.ps); return pctToMult(p, c.up, c.t(p)); }
+  if (r < .42) return pctToMult(pick([100,120,150,200,250]), true);
+  if (r < .56) return pctToMult(pick([2.5,1.5,0.5,12.5,7.5]), coin());
+  if (r < .78) return multToPct(pick([4,6,15,20,35,45,2.5,12.5]), coin());
+  return moreLess();
+}
+
+/* ---------- state ---------- */
+const settings = {level:1, speed:'slow'};
+const S = {mode:'idle', qIndex:0, score:0, streak:0, best:0, hearts:START_HEARTS, firstRight:0, missed:[],
+           q:null, bubbles:[], shot:null, particles:[], lock:false, firstTry:true, last:'', angle:-Math.PI/2};
+
+function syncChoices(){
+  document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.level === settings.level));
+  document.querySelectorAll('[data-speed]').forEach(b => b.setAttribute('aria-pressed', b.dataset.speed === settings.speed));
+}
+document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { settings.level = +b.dataset.level; syncChoices(); });
+document.querySelectorAll('[data-speed]').forEach(b => b.onclick = () => { settings.speed = b.dataset.speed; syncChoices(); });
+syncChoices();
+
+function setFeedback(kind, text){ const f = $('feedback'); f.className = kind; f.textContent = text; }
+function updateHud(){
+  $('qnum').textContent = S.qIndex ? `${Math.min(S.qIndex,TOTAL)}/${TOTAL}` : '–';
+  $('score').textContent = S.score;
+  $('streak').textContent = S.streak;
+  const h = $('hearts'); h.innerHTML = '';
+  for (let i=0;i<START_HEARTS;i++){ const s = document.createElement('span'); s.textContent = '♥'; if (i >= S.hearts) s.className = 'gone'; h.appendChild(s); }
+  h.setAttribute('aria-label', `${S.hearts} hearts left`);
+}
+
+function startGame(){
+  Object.assign(S, {mode:'play', qIndex:0, score:0, streak:0, best:0, hearts:START_HEARTS, firstRight:0, missed:[],
+                    bubbles:[], shot:null, particles:[], lock:false, last:''});
+  $('startScreen').classList.add('hidden'); $('endScreen').classList.add('hidden');
+  nextQ(); cv.focus();
+}
+function showMenu(){
+  S.mode = 'idle'; S.bubbles = []; S.shot = null;
+  $('q').textContent = 'Multiplier Blast'; $('qsub').textContent = 'Percent increase and decrease';
+  setFeedback('', ''); S.qIndex = 0; S.hearts = START_HEARTS; S.score = 0; S.streak = 0; updateHud();
+  $('endScreen').classList.add('hidden'); $('startScreen').classList.remove('hidden');
+}
+function nextQ(){
+  if (S.mode !== 'play') return;
+  S.qIndex++;
+  if (S.qIndex > TOTAL) return endGame(false);
+  let q, tries = 0;
+  do { q = gen(settings.level); tries++; } while (q.prompt === S.last && tries < 8);
+  S.last = q.prompt; S.q = q; S.firstTry = true; S.lock = false; S.shot = null;
+  setFeedback('', '');
+  $('q').textContent = q.prompt; $('qsub').textContent = q.sub;
+  spawn(q); updateHud();
+}
+function calcR(n){ return Math.max(30, Math.min(68, (W-30)/(n*2.35))); }
+function spawn(q){
+  const ans = shuffle(q.answers.slice()), n = ans.length, cols = shuffle(BUB.slice()), r = calcR(n);
+  S.bubbles = ans.map((a,i) => Object.assign({}, a, {slot:i, n, r, y:r+16+Math.random()*28, x:0, baseX:0,
+    phase:Math.random()*6.28, state:'live', alpha:1, col:cols[i % cols.length], highlight:false}));
+  place();
+}
+function place(){ S.bubbles.forEach(b => { b.r = calcR(b.n); b.baseX = W*(b.slot+1)/(b.n+1); }); }
+const dangerY = () => H - 120;
+const cannon = () => ({x:W/2, y:H-30});
+
+function endGame(out){
+  S.mode = 'over'; S.lock = true;
+  const answered = out ? S.qIndex : TOTAL;
+  $('endTitle').textContent = out ? 'Out of hearts' : 'Round complete';
+  $('endScore').textContent = `${S.score} pts`;
+  $('endLine').textContent = `${S.firstRight} of ${answered} right on the first shot. Best streak: ${S.best}.`;
+  const w = $('missedWrap'); w.innerHTML = '';
+  const h = document.createElement('h3'); h.style.margin = '4px 0 0'; h.style.fontSize = '1rem';
+  if (!S.missed.length){ h.textContent = 'No misses. Nice work.'; w.appendChild(h); }
+  else {
+    h.textContent = 'To review'; w.appendChild(h);
+    const ul = document.createElement('ul'); ul.className = 'missed';
+    S.missed.forEach(m => { const li = document.createElement('li'); li.textContent = m.prompt + ' → ';
+      const s = document.createElement('span'); s.textContent = m.answer; li.appendChild(s); ul.appendChild(li); });
+    w.appendChild(ul);
+  }
+  $('endScreen').classList.remove('hidden');
+}
+
+/* ---------- gameplay ---------- */
+function fire(){
+  if (S.mode !== 'play' || S.lock || S.shot) return;
+  const c = cannon(), cs = Math.cos(S.angle), sn = Math.sin(S.angle), sp = Math.max(800, H*1.4);
+  S.shot = {x:c.x+cs*52, y:c.y+sn*52, vx:cs*sp, vy:sn*sp, r:11};
+}
+function recordMiss(){ if (S.firstTry) S.missed.push({prompt:S.q.review || S.q.prompt, answer:S.q.answer}); S.firstTry = false; }
+function hit(b){
+  if (S.lock) return;
+  if (b.correct){
+    pop(b); b.state = 'popped';
+    S.bubbles.forEach(o => { if (o !== b && o.state !== 'popped') o.state = 'fade'; });
+    if (S.firstTry){ S.score += 10 + Math.min(S.streak,5)*2; S.streak++; S.firstRight++; S.best = Math.max(S.best, S.streak); }
+    else S.score += 3;
+    setFeedback('good', `${S.firstTry ? 'Yes!' : 'Got it.'} ${S.q.explain}`);
+    S.lock = true; updateHud(); setTimeout(nextQ, 1700);
+  } else {
+    b.state = 'wrong'; S.streak = 0; S.hearts--; recordMiss();
+    setFeedback('bad', b.hint); shake(); updateHud();
+    if (S.hearts <= 0){ S.lock = true; setTimeout(() => endGame(true), 2200); }
+  }
+}
+function timeout(){
+  S.lock = true; S.hearts--; S.streak = 0; recordMiss();
+  S.bubbles.forEach(b => { if (b.correct) b.highlight = true; else if (b.state !== 'popped') b.state = 'fade'; });
+  setFeedback('bad', `The bubbles reached the line. The answer was ${S.q.answer}.`);
+  updateHud(); shake();
+  setTimeout(() => S.hearts <= 0 ? endGame(true) : nextQ(), 2200);
+}
+function pop(b){
+  if (reduce) return;
+  for (let i=0;i<18;i++){ const a = Math.random()*6.28, v = 120+Math.random()*220;
+    S.particles.push({x:b.x, y:b.y, vx:Math.cos(a)*v, vy:Math.sin(a)*v, life:.7, max:.7, col:b.col.f, r:3+Math.random()*5}); }
+}
+function shake(){
+  if (reduce || !stage.animate) return;
+  stage.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(7px)'},{transform:'translateX(0)'}], {duration:240});
+}
+
+function update(dt, t){
+  S.particles.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 300*dt; p.life -= dt; });
+  S.particles = S.particles.filter(p => p.life > 0);
+  if (S.mode !== 'play') return;
+  const frac = SPEEDS[settings.speed];
+  S.bubbles.forEach(b => {
+    if (frac && !S.lock && b.state !== 'popped') b.y += (dangerY() - (b.r+16)) * frac * dt;
+    b.x = b.baseX + (reduce ? 0 : Math.sin(t*1.3 + b.phase)*7);
+    if (b.state === 'fade' || b.state === 'popped') b.alpha = Math.max(0, b.alpha - dt*2.5);
+    if (b.state === 'wrong') b.alpha = Math.max(.4, b.alpha - dt*2);
+  });
+  if (frac && !S.lock && S.bubbles.some(b => b.state === 'live' && b.y + b.r >= dangerY())) timeout();
+  const s = S.shot;
+  if (s){
+    const steps = 4;
+    outer: for (let i=0;i<steps;i++){
+      s.x += s.vx*dt/steps; s.y += s.vy*dt/steps;
+      if (s.x < s.r){ s.x = s.r; s.vx = Math.abs(s.vx); }
+      if (s.x > W - s.r){ s.x = W - s.r; s.vx = -Math.abs(s.vx); }
+      for (const b of S.bubbles){
+        if (b.state === 'live' && Math.hypot(b.x - s.x, b.y - s.y) < b.r + s.r){ S.shot = null; hit(b); break outer; }
+      }
+    }
+    if (S.shot && S.shot.y < -30) S.shot = null;
+  }
+}
+
+/* ---------- drawing ---------- */
+function drawBubble(b){
+  if (b.alpha <= 0) return;
+  ctx.save(); ctx.globalAlpha = b.alpha;
+  const wrong = b.state === 'wrong';
+  ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2);
+  ctx.fillStyle = wrong ? C.muted : b.col.f; ctx.fill();
+  if (!wrong){ ctx.beginPath(); ctx.arc(b.x - b.r*.38, b.y - b.r*.4, b.r*.2, 0, Math.PI*2); ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fill(); }
+  if (b.highlight){ ctx.lineWidth = 5; ctx.strokeStyle = C.good; ctx.beginPath(); ctx.arc(b.x, b.y, b.r+6, 0, Math.PI*2); ctx.stroke(); }
+  const lines = (b.label.includes(' ') && b.label.length > 5) ? b.label.split(' ') : [b.label];
+  let size = lines.length > 1 ? b.r*.4 : b.r*.55;
+  const setFont = () => ctx.font = `700 ${size}px Lexend, system-ui, sans-serif`;
+  setFont();
+  const maxW = b.r*1.55, w = Math.max(...lines.map(l => ctx.measureText(l).width));
+  if (w > maxW){ size *= maxW / w; setFont(); }
+  ctx.fillStyle = wrong ? C.panel : b.col.t; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  lines.forEach((l,i) => ctx.fillText(l, b.x, b.y + (i - (lines.length-1)/2)*size*1.12));
+  if (wrong){ ctx.strokeStyle = C.panel; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x-b.r*.6, b.y); ctx.lineTo(b.x+b.r*.6, b.y); ctx.stroke(); }
+  ctx.restore();
+}
+function drawAim(){
+  const c = cannon(), cs = Math.cos(S.angle), sn = Math.sin(S.angle), m = 11;
+  const x0 = c.x + cs*52, y0 = c.y + sn*52;
+  const tw = cs > 0 ? (W - m - x0)/cs : cs < 0 ? (m - x0)/cs : Infinity;
+  const tt = (0 - y0)/sn;
+  ctx.save(); ctx.strokeStyle = C.ink; ctx.globalAlpha = .35; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.setLineDash([1,11]);
+  ctx.beginPath(); ctx.moveTo(x0, y0);
+  if (tw < tt){
+    const wx = x0 + cs*tw, wy = y0 + sn*tw; ctx.lineTo(wx, wy);
+    const L = Math.min(240, (0 - wy)/sn); ctx.lineTo(wx - cs*L, wy + sn*L);
+  } else ctx.lineTo(x0 + cs*tt, 0);
+  ctx.stroke(); ctx.restore();
+}
+function drawCannon(){
+  const c = cannon();
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(S.angle + Math.PI/2);
+  ctx.fillStyle = C.ink; ctx.beginPath();
+  ctx.moveTo(-13, 0); ctx.lineTo(-19, -46); ctx.lineTo(19, -46); ctx.lineTo(13, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.accent; ctx.fillRect(-21, -54, 42, 10);
+  ctx.restore();
+  ctx.fillStyle = C.ink; ctx.beginPath();
+  ctx.moveTo(c.x - 58, H); ctx.lineTo(c.x - 40, c.y - 6); ctx.lineTo(c.x + 40, c.y - 6); ctx.lineTo(c.x + 58, H); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = C.accent; ctx.fillRect(c.x - 30, c.y + 8, 60, 5);
+  if (S.mode === 'play' && !S.shot && !S.lock){
+    ctx.beginPath(); ctx.arc(c.x + Math.cos(S.angle)*52, c.y + Math.sin(S.angle)*52, 10, 0, Math.PI*2);
+    ctx.fillStyle = C.accent; ctx.fill();
+  }
+}
+function draw(){
+  ctx.clearRect(0, 0, W, H);
+  if (S.mode === 'play' && settings.speed !== 'still'){
+    ctx.save(); ctx.strokeStyle = C.bad; ctx.globalAlpha = .55; ctx.lineWidth = 2; ctx.setLineDash([10,8]);
+    ctx.beginPath(); ctx.moveTo(0, dangerY()); ctx.lineTo(W, dangerY()); ctx.stroke(); ctx.restore();
+  }
+  S.bubbles.forEach(drawBubble);
+  S.particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life/p.max); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  if (S.mode === 'play' && !S.shot && !S.lock) drawAim();
+  if (S.shot){ ctx.beginPath(); ctx.arc(S.shot.x, S.shot.y, S.shot.r, 0, Math.PI*2); ctx.fillStyle = C.accent; ctx.fill(); }
+  drawCannon();
+}
+
+/* ---------- input ---------- */
+const MIN = -Math.PI + .14, MAX = -.14;
+function aimAt(px, py){
+  const c = cannon(); let a = Math.atan2(py - c.y, px - c.x);
+  if (a > 0) a = px < c.x ? MIN : MAX;
+  S.angle = Math.min(MAX, Math.max(MIN, a));
+}
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) aimAt(e.offsetX, e.offsetY); });
+cv.addEventListener('pointerdown', e => { aimAt(e.offsetX, e.offsetY); fire(); });
+window.addEventListener('keydown', e => {
+  if (S.mode !== 'play') return;
+  if (e.key === 'ArrowLeft'){ S.angle = Math.max(MIN, S.angle - .05); e.preventDefault(); }
+  else if (e.key === 'ArrowRight'){ S.angle = Math.min(MAX, S.angle + .05); e.preventDefault(); }
+  else if (e.key === ' ' || e.key === 'ArrowUp' || (e.key === 'Enter' && document.activeElement === cv)){ fire(); e.preventDefault(); }
+});
+$('startBtn').onclick = startGame;
+$('againBtn').onclick = startGame;
+$('changeBtn').onclick = showMenu;
+$('menuBtn').onclick = showMenu;
+
+/* ---------- sizing & loop ---------- */
+function resize(){
+  const r = stage.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  W = r.width; H = r.height;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  place();
+}
+new ResizeObserver(resize).observe(stage);
+resize(); updateHud();
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min(.05, (now - lastT)/1000); lastT = now;
+  update(dt, now/1000); draw(); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
